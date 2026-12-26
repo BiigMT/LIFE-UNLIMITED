@@ -3,7 +3,7 @@ import { advanceDay, createNewLife, performAction } from './engine'
 import type { CharacterSetup } from './types'
 
 const setup: CharacterSetup = {
-  name: 'Test Player', age: 18, startingMoney: 500,
+  name: 'Test Player', city: 'Kabwe', age: 18, startingMoney: 500,
   housing: 'family_home', aspiration: 'stability', difficulty: 'realistic',
 }
 
