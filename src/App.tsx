@@ -42,7 +42,6 @@ function Dashboard() {
   const [custom, setCustom] = useState('')
   const [tab, setTab] = useState<'life'|'education'|'people'|'music'|'football'|'acting'|'money'|'social'>('life')
   const [socialApp, setSocialApp] = useState<'home'|'instagram'|'x'|'tiktok'|'youtube'|'facebook'|'spotify'>('home')
-  const [socialDraft, setSocialDraft] = useState('')
   const [phoneView,setPhoneView]=useState<'apps'|'messages'|'call'>('apps')
   const [activeContact,setActiveContact]=useState('Deborah')
   const [messageTopic,setMessageTopic]=useState('How are you?')
