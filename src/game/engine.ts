@@ -96,6 +96,8 @@ function applyCrossSystemConsequences(state: GameState, action: LifeAction, rand
       state.education.gradeAverage = clamp(state.education.gradeAverage - 1)
       state.education.examReadiness = clamp(state.education.examReadiness - 1)
       notes.push('Missed study time is beginning to affect attendance and academic progress.')
+    } else {
+      notes.push('You missed a study opportunity this week; repeated absences can begin to affect your grades.')
     }
   } else if (action === 'study' && state.education.attendance >= 75) {
     state.education.gradeAverage = clamp(state.education.gradeAverage + 1)
@@ -448,7 +450,7 @@ export function advanceWeek(state: GameState, random = Math.random): GameState {
   if (next.finances.debt > 0) {
     const interest = Math.max(1, Math.floor(next.finances.debt * 0.01))
     next.finances.debt += interest
-    next.stats.stress = clamp(next.stats.stress + 1)
+    next.stats.stress = clamp(next.stats.stress + 3)
     next.events.unshift(addEvent(next, 'Money', 'Debt carries a cost', `Outstanding debt increased by K${interest} through a simple weekly interest charge.`, `Debt +K${interest}.`))
   }
   for (const vehicle of next.vehicles) { if (vehicle.owned) { const cost = vehicle.weeklyRunningCost; const paid = Math.min(next.finances.cash, cost); next.finances.cash -= paid; next.finances.debt += cost - paid; next.finances.expensesThisWeek += cost } }
