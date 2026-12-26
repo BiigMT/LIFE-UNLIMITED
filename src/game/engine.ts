@@ -422,7 +422,7 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
 }
 
 export function advanceWeek(state: GameState, random = Math.random): GameState {
-  if (state.actionsThisWeek < 1 || state.pendingScenario) return state
+  if (state.pendingScenario) return state
   const next = structuredClone(state)
   next.week += 1
   if (next.week > 52) { next.week = 1; next.year += 1 }
