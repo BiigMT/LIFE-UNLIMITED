@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { advanceWeek, advanceYear, createNewLife, performWeeklyAction, resolveLifeScenario } from './engine'
+import { advanceWeek, createNewLife, performWeeklyAction, resolveLifeScenario } from './engine'
 import type { CharacterSetup } from './types'
 
 const setup: CharacterSetup = {
@@ -11,14 +11,14 @@ describe('weekly life simulation', () => {
   it('starts with education and relationships but no predetermined career', () => {
     const game = createNewLife(setup, 100)
     expect(game.character.age).toBe(20)
-    expect(game.weeklyChoices).toHaveLength(5)
+    expect(game.weeklyChoices.length).toBeGreaterThan(20)
     expect(game.education.institution).toBe('Kabwe Institute of Technology')
     expect(game.relationships.some(r => r.name === 'Deborah')).toBe(true)
     expect(game.relationships.some(r => r.name.startsWith('Bernard'))).toBe(true)
     expect(game.careers.every(c => !c.active || c.field === 'engineering')).toBe(true)
   })
 
-  it('allows three meaningful decisions before ageing up', () => {
+  it('allows three meaningful decisions during one week', () => {
     const game = createNewLife(setup)
     const one = performWeeklyAction(game, 'music_practice', () => 0.9)
     const two = performWeeklyAction(one, 'rest', () => 0.9)
@@ -41,25 +41,14 @@ describe('weekly life simulation', () => {
   })
 
 
-  it('ages up one full year after the player makes life choices', () => {
-    const game = createNewLife(setup)
-    const acted = performWeeklyAction(game, 'study', () => 0.9)
-    const next = advanceYear(acted, () => 0.99)
-    expect(next.year).toBe(2028)
-    expect(next.week).toBe(1)
-    expect(next.ageWeeks).toBe(52)
-    expect(next.actionsThisWeek).toBe(0)
-    expect(next.events[0].title).toBe('Year 2028 begins')
-  })
-
-
-  it('creates a story decision during age-up and applies the chosen consequence', () => {
+  it('creates a story decision during weekly progression and applies the chosen consequence', () => {
     const game = createNewLife(setup)
     const acted = performWeeklyAction(game, 'rest', () => 0.99)
-    const aged = advanceYear(acted, () => 0.01)
-    expect(aged.pendingScenario).not.toBeNull()
-    const before = aged.relationships.find(person => person.name === 'Deborah')!
-    const resolved = resolveLifeScenario(aged, 'listen')
+    const advanced = advanceWeek(acted, () => 0.01)
+    expect(advanced.week).toBe(2)
+    expect(advanced.pendingScenario).not.toBeNull()
+    const before = advanced.relationships.find(person => person.name === 'Deborah')!
+    const resolved = resolveLifeScenario(advanced, 'listen')
     const after = resolved.relationships.find(person => person.name === 'Deborah')!
     expect(resolved.pendingScenario).toBeNull()
     expect(after.closeness).toBe(before.closeness + 5)
