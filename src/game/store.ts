@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { CharacterSetup, GameState, LifeAction } from './types'
-import { advanceDay, createNewLife, performAction } from './engine'
+import { advanceWeek, createNewLife, performWeeklyAction } from './engine'
 import { deleteLife, loadLives, saveLife } from './database'
 
 interface GameStore {
@@ -8,8 +8,8 @@ interface GameStore {
   saves: GameState[]
   refreshSaves: () => Promise<void>
   startLife: (setup: CharacterSetup) => Promise<void>
-  doAction: (action: LifeAction) => Promise<void>
-  nextDay: () => Promise<void>
+  doAction: (action: LifeAction, customText?: string) => Promise<void>
+  nextWeek: () => Promise<void>
   continueLife: (id: string) => Promise<void>
   removeLife: (id: string) => Promise<void>
 }
@@ -24,18 +24,18 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ game })
     await get().refreshSaves()
   },
-  doAction: async (action) => {
+  doAction: async (action, customText) => {
     const current = get().game
-    if (!current || current.actionsToday >= 2) return
-    const game = performAction(current, action)
+    if (!current || current.actionsThisWeek >= 1) return
+    const game = performWeeklyAction(current, action, Math.random, customText)
     set({ game })
     await saveLife(game)
     await get().refreshSaves()
   },
-  nextDay: async () => {
+  nextWeek: async () => {
     const current = get().game
-    if (!current) return
-    const game = advanceDay(current)
+    if (!current || current.actionsThisWeek < 1) return
+    const game = advanceWeek(current)
     set({ game })
     await saveLife(game)
     await get().refreshSaves()
