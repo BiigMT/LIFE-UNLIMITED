@@ -15,7 +15,7 @@ const choices: WeeklyChoice[] = [
   { id: 'family_time', title: '🏠 Check in with family', description: 'Spend time with family and respond to what is happening at home.', category: 'Family' },
 ]
 
-export function createNewLife(setup: CharacterSetup, now = Date.now()): GameState {
+function choicesForWeek(week: number): WeeklyChoice[] {\n  const rotations: LifeAction[][] = [\n    ['study', 'music_practice', 'football_training', 'spend_time_deborah', 'casual_work'],\n    ['study', 'acting_practice', 'meet_people', 'rest', 'family_time'],\n    ['study', 'music_practice', 'casual_work', 'meet_people', 'rest'],\n    ['football_training', 'acting_practice', 'spend_time_deborah', 'family_time', 'casual_work'],\n  ]\n  const selected = rotations[(week - 1) % rotations.length]\n  return choices.filter(choice => selected.includes(choice.id))\n}\n\nexport function createNewLife(setup: CharacterSetup, now = Date.now()): GameState {
   const stats: LifeStats = { health: 78, energy: 75, mood: 65, fitness: 55, stress: 35, reputation: 3, education: 38, music: 8, football: 8, acting: 0, social: 18 }
   const personality: PersonalityTraits = { confidence: 42, discipline: 48, intelligence: 52, creativity: 55, socialSkills: 42, patience: 45, ambition: 68, kindness: 55, riskTaking: 40, responsibility: 48 }
   const relationships = [
@@ -36,7 +36,7 @@ export function createNewLife(setup: CharacterSetup, now = Date.now()): GameStat
       { field: 'employment', level: 'Not employed', active: false, experience: 0, income: 0, reputation: 0 },
       { field: 'business', level: 'No business', active: false, experience: 0, income: 0, reputation: 0 },
     ],
-    followers: 720, week: 1, year: 2027, ageWeeks: 0, actionsThisWeek: 0, weeklyChoices: choices,
+    followers: 720, week: 1, year: 2027, ageWeeks: 0, actionsThisWeek: 0, weeklyChoices: choicesForWeek(1),
     events: [event], achievements: ['Started EET studies', 'Released independent music'], createdAt: now, updatedAt: now,
   }
 }
