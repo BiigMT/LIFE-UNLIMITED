@@ -33,7 +33,7 @@ export function advanceLivingWorld(state: GameState, minutes = 60, random: () =>
   next.worldTimeMinutes = total % 1440
   next.worldDay = (next.worldDay ?? 1) + daysPassed
   const hour = Math.floor(next.worldTimeMinutes / 60)
-  next.relationships = next.relationships.map((person, index) => {
+  next.relationships = next.relationships.map((person) => {
     const activity = activityAtHour(person, hour)
     const stress = person.stressLevel ?? 25
     const pressure = person.moneyPressure ?? 20
@@ -46,6 +46,39 @@ export function advanceLivingWorld(state: GameState, minutes = 60, random: () =>
     return updated
   })
   if (daysPassed > 0) {
+    // Autonomous daily decisions: residents respond to their own needs, ambitions and relationships.
+    for (let day = 0; day < daysPassed; day++) {
+      const decisionMaker = next.relationships[Math.floor(random() * next.relationships.length)]
+      if (decisionMaker) {
+        const ambition = (decisionMaker.ambition || '').toLowerCase()
+        const pressure = decisionMaker.moneyPressure ?? 20
+        const stressNow = decisionMaker.stressLevel ?? 25
+        const choices = pressure > 65 ? ['Looked for extra work', 'Tried to manage money'] : stressNow > 70 ? ['Kept to themselves', 'Took time to rest'] : /music|artist|football|career|business|study|education/.test(ambition) ? ['Worked towards a personal goal', 'Made progress on a personal project', 'Met someone useful'] : ['Checked in with a friend', 'Handled a personal responsibility', 'Spent time socialising']
+        const decision = choices[Math.floor(random() * choices.length)]
+        const updated = next.relationships.find(person => person.id === decisionMaker.id)
+        if (updated) {
+          updated.currentActivity = decision
+          updated.memories = [...(updated.memories ?? []).slice(-19), decision + ' while getting on with their own life.']
+          updated.socialStanding = Math.max(0, Math.min(100, (updated.socialStanding ?? 20) + (decision.includes('Met') || decision.includes('socialising') ? 1 : 0)))
+          if (decision.includes('work') || decision.includes('money')) updated.moneyPressure = Math.max(0, pressure - 2)
+          if (decision.includes('rest')) updated.stressLevel = Math.max(0, stressNow - 4)
+        }
+        next.npcMemoryLog = [...(next.npcMemoryLog ?? []).slice(-99), decisionMaker.name + ': ' + decision + '.']
+      }
+      // Existing NPC connections can strengthen or cool without player involvement.
+      const connection = next.npcConnections?.[Math.floor(random() * (next.npcConnections.length || 1))]
+      if (connection && random() < 0.35) {
+        connection.strength = Math.max(0, Math.min(100, connection.strength + (random() < 0.65 ? 1 : -2)))
+        const first = next.relationships.find(person => person.id === connection.from)
+        const second = next.relationships.find(person => person.id === connection.to)
+        const moment = connection.strength > 55 ? 'caught up and strengthened their connection' : 'had a brief interaction'
+        connection.history = [...connection.history.slice(-9), moment]
+        if (first && second && random() < 0.2) {
+          first.memories = [...(first.memories ?? []).slice(-19), 'Spent time with ' + second.name + '.']
+          second.memories = [...(second.memories ?? []).slice(-19), 'Spent time with ' + first.name + '.']
+        }
+      }
+    }
     next.events = [{
       id: `world-${next.worldDay}-${next.week}`,
       week: next.week, year: next.year, category: 'World', title: 'A new day in the city',
