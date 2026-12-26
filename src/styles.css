@@ -105,3 +105,13 @@
 .money-columns b{display:block;font-size:12px;color:#edf5f5;margin-top:4px}
 .social-post-line{border-top:1px solid var(--line);padding-top:9px}
 @media(min-width:600px){.life-stats{grid-template-columns:repeat(5,minmax(0,1fr))}.life-stat:last-child{grid-column:auto}.life-tabs{top:8px}.bitlife-shell{padding-top:24px}}
+
+.scenario-card{padding:17px;margin:0 0 14px;border:1px solid #8b7448;border-radius:15px;background:linear-gradient(145deg,#3a3020,#202a2b)}
+.scenario-card h2{font:700 20px 'Space Grotesk';margin:8px 0}
+.scenario-card>p{font-size:12px;line-height:1.65;color:#d0d1c5;margin:0 0 14px}
+.scenario-options{display:grid;gap:8px}
+.scenario-options button{position:relative;display:block;text-align:left;padding:12px 34px 12px 12px;border:1px solid #64583e;border-radius:10px;background:#252c2b;color:#f3f1e7}
+.scenario-options button b,.scenario-options button small{display:block}
+.scenario-options button b{font-size:12px}
+.scenario-options button small{font-size:10px;color:#c2c2b3;line-height:1.5;margin-top:4px}
+.scenario-options button span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:22px;color:#e8c77d}
