@@ -4,7 +4,7 @@ import type { CharacterSetup } from './types'
 
 const setup: CharacterSetup = {
   name: 'Micheal Sakala', stageName: 'Young MT', city: 'Kabwe', age: 20, startingMoney: 260,
-  housing: 'family_home', difficulty: 'hardcore', educationStatus: 'eet_student', relationshipStatus: 'dating',
+  housing: 'family_home', difficulty: 'hardcore', educationStatus: 'eet_student', relationshipStatus: 'single',
 }
 
 describe('weekly life simulation', () => {
@@ -13,7 +13,9 @@ describe('weekly life simulation', () => {
     expect(game.character.age).toBe(20)
     expect(game.weeklyChoices.length).toBeGreaterThan(20)
     expect(game.education.institution).toBe('Kabwe Institute of Technology')
-    expect(game.relationships.some(r => r.name === 'Deborah')).toBe(true)
+    expect(game.relationships.some(r => r.name === 'Deborah' && r.relationshipStage !== 'Dating')).toBe(true)
+    expect(game.relationships.length).toBeGreaterThanOrEqual(15)
+    expect(game.relationships.some(r => r.relationshipStage === 'Dating')).toBe(false)
     expect(game.relationships.some(r => r.name.startsWith('Bernard'))).toBe(true)
     expect(game.careers.every(c => !c.active || c.field === 'engineering')).toBe(true)
   })
@@ -63,6 +65,7 @@ describe('weekly life simulation', () => {
     expect(next.worldSocialPosts.length).toBeGreaterThan(0)
     expect(next.phoneCalls.length).toBeGreaterThan(0)
     expect(next.phoneCalls[0].incoming).toBe(true)
+    expect(next.phoneCalls[0].contact).not.toBe('Deborah') || expect(next.phoneCalls.length).toBeGreaterThan(0)
   })
 
   it('does not force a major decision scenario every week', () => {
@@ -123,7 +126,7 @@ describe('weekly life simulation', () => {
     const game = createNewLife(setup)
     const next = performWeeklyAction(game, 'music_practice', () => 0)
     const deborah = next.relationships.find(person => person.name === 'Deborah')!
-    expect(deborah.closeness).toBe(67)
+    expect(next.relationships.find(person => person.name === 'Deborah')!.closeness).toBe(18)
   })
 
   it('charges weekly interest on debt and increases financial pressure', () => {
