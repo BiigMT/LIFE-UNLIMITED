@@ -50,4 +50,34 @@ describe('weekly life simulation', () => {
     expect(next.finances.expensesThisWeek).toBe(311)
     expect(next.finances.debt).toBeGreaterThanOrEqual(0)
   })
+
+  it('records a paid demo and only releases music from the demo catalogue', () => {
+    const game = createNewLife(setup)
+    const recorded = performWeeklyAction(game, 'music_record', () => 0.9)
+    expect(recorded.musicIndustry.demos).toHaveLength(1)
+    expect(recorded.finances.cash + recorded.finances.bank).toBe(80)
+    const next = advanceWeek(recorded, () => 0.99)
+    const released = performWeeklyAction(next, 'music_release', () => 0.99)
+    expect(released.musicIndustry.catalogue).toHaveLength(1)
+    expect(released.musicIndustry.demos).toHaveLength(0)
+  })
+
+  it('allows uncertain local football trials and records a club when successful', () => {
+    const trial = performWeeklyAction(createNewLife(setup), 'football_trial', () => 0)
+    expect(trial.footballCareer.club.length).toBeGreaterThan(0)
+    expect(trial.footballCareer.contractWeeks).toBe(4)
+  })
+
+  it('records an acting credit after a successful audition', () => {
+    const audition = performWeeklyAction(createNewLife(setup), 'acting_audition', () => 0)
+    expect(audition.actingCareer.auditions).toBe(1)
+    expect(audition.actingCareer.roles).toBe(1)
+    expect(audition.actingCareer.credits).toHaveLength(1)
+  })
+
+  it('requires enough start-up capital before opening a business', () => {
+    expect(performWeeklyAction(createNewLife(setup), 'business_start').businesses).toHaveLength(0)
+    const funded = createNewLife({ ...setup, startingMoney: 2000 })
+    expect(performWeeklyAction(funded, 'business_start', () => 0.2).businesses).toHaveLength(1)
+  })
 })
