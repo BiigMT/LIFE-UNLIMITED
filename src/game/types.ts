@@ -67,5 +67,5 @@ export type LifeAction =
   | 'football_training' | 'football_trial' | 'football_match' | 'football_contract' | 'football_transfer'
   | 'acting_practice' | 'acting_audition' | 'acting_role'
   | 'casual_work' | 'spend_time_deborah' | 'meet_people' | 'rest' | 'family_time'
-  | 'business_start' | 'business_manage' | 'property_invest' | 'vehicle_buy'
+  | 'business_start' | 'business_manage' | 'property_invest' | 'vehicle_buy' | 'financial_invest'
   | 'travel' | 'social_post' | 'custom'
