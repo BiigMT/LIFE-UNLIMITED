@@ -32,18 +32,10 @@ const choices: WeeklyChoice[] = [
   { id: 'social_post', title: '📱 Post on social media', description: 'Share your work or life update. Reactions are unpredictable.', category: 'Social' },
 ]
 
-function choicesForWeek(week: number): WeeklyChoice[] {
-  const rotations: LifeAction[][] = [
-    ['study', 'music_record', 'football_trial', 'spend_time_deborah', 'casual_work'],
-    ['study', 'acting_audition', 'music_practice', 'meet_people', 'rest'],
-    ['football_training', 'music_release', 'business_start', 'family_time', 'social_post'],
-    ['study', 'football_match', 'acting_practice', 'travel', 'casual_work'],
-    ['music_network', 'acting_role', 'business_manage', 'property_invest', 'rest'],
-    ['football_contract', 'football_transfer', 'music_deal', 'financial_invest', 'vehicle_buy'],
-  ]
-  const selected = rotations[(week - 1) % rotations.length]
-  const yearChoices = selected.includes('casual_work') ? selected : [...selected.slice(0, 4), 'casual_work']
-  return choices.filter(choice => yearChoices.includes(choice.id))
+function choicesForWeek(_week: number): WeeklyChoice[] {
+  // Every life area remains available each week. The player chooses which
+  // part of life to focus on from its own sub-page.
+  return choices
 }
 
 export function createNewLife(setup: CharacterSetup, now = Date.now()): GameState {
@@ -429,7 +421,8 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
   return next
 }
 
-export function advanceWeek(state: GameState, random = Math.random, chargeLivingCosts = true): GameState {
+export function advanceWeek(state: GameState, random = Math.random): GameState {
+  if (state.actionsThisWeek < 1 || state.pendingScenario) return state
   const next = structuredClone(state)
   next.week += 1
   if (next.week > 52) { next.week = 1; next.year += 1 }
@@ -470,7 +463,7 @@ export function advanceWeek(state: GameState, random = Math.random, chargeLiving
     business.weeklyRevenue = sales
   }
   const age = next.character.age + Math.floor(next.ageWeeks / 52)
-  if (chargeLivingCosts) {
+  {
     const rent = next.character.housing === 'family_home' ? 0 : next.character.housing === 'shared_room' ? 160 : 300
     const living = next.character.difficulty === 'hardcore' ? 1.15 : 1
     const weeklyCosts = Math.round((rent + 110) * living)
@@ -519,13 +512,20 @@ export function advanceWeek(state: GameState, random = Math.random, chargeLiving
     next.achievements.push(`Turned ${age}`)
     next.events.unshift(addEvent(next, 'Milestone', `You turned ${age}`, 'Another year of life has passed. Your circumstances and choices continue to shape what comes next.', 'Age milestone reached.'))
   }
+  if (next.week === 1) {
+    next.events.unshift(addEvent(next, 'Milestone', 'A new year begins', 'Another year of your life has started. Your choices and circumstances will keep shaping what happens next.', 'Year advanced; weekly simulation continues.'))
+  }
+  next.pendingScenario = generateLifeScenario(next, random)
+  if (next.pendingScenario) next.events.unshift(addEvent(next, 'Decision', next.pendingScenario.title, next.pendingScenario.description, 'A decision is waiting for you.'))
+  next.events = next.events.slice(0, 100)
+  next.npcMemoryLog = next.npcMemoryLog.slice(0, 100)
   next.updatedAt = Date.now()
   return next
 }
 
 
 function generateLifeScenario(state: GameState, random: () => number): LifeScenario | null {
-  if (random() > 0.52) return null
+  if (random() > 0.82) return null
   const deborah = state.relationships.some(person => person.name === 'Deborah')
   const bernard = state.relationships.some(person => person.name.startsWith('Bernard'))
   const options: LifeScenario[] = [
@@ -629,28 +629,3 @@ export function resolveLifeScenario(state: GameState, choiceId: string): GameSta
   return next
 }
 
-export function advanceYear(state: GameState, random = Math.random): GameState {
-  if (state.actionsThisWeek < 1 || state.pendingScenario) return state
-  let next = structuredClone(state)
-  // A year contains 52 simulated weeks. Living costs, contracts, health,
-  // education, relationships and passive income continue during the year.
-  for (let week = 0; week < 52; week += 1) next = advanceWeek(next, random, false)
-  const rent = next.character.housing === 'family_home' ? 0 : next.character.housing === 'shared_room' ? 160 : 300
-  const livingMultiplier = next.character.difficulty === 'hardcore' ? 1.15 : 1
-  const annualEssentials = Math.round((rent + 110) * livingMultiplier * 4)
-  let unpaid = annualEssentials
-  const cashPaid = Math.min(next.finances.cash, unpaid); next.finances.cash -= cashPaid; unpaid -= cashPaid
-  const bankPaid = Math.min(next.finances.bank, unpaid); next.finances.bank -= bankPaid; unpaid -= bankPaid
-  if (unpaid > 0) { next.finances.debt += unpaid; next.events.unshift(addEvent(next, 'Money', 'Annual living costs exceed your balance', `Your annual essentials cost K${annualEssentials}. You could not cover K${unpaid}, so it became debt.`, `Annual expenses K${annualEssentials} · Debt +K${unpaid}.`)) }
-  else next.events.unshift(addEvent(next, 'Money', 'Annual living costs paid', `You covered K${annualEssentials} in basic living costs for the year.`, `Annual expenses -K${annualEssentials}.`))
-  next.week = 1
-  next.weeklyChoices = choicesForWeek((((next.year - 2027) % 6) + 6) % 6 * 8 + 1)
-  next.actionsThisWeek = 0
-  next.events = next.events.slice(0, 100)
-  next.npcMemoryLog = next.npcMemoryLog.slice(0, 100)
-  next.events.unshift(addEvent(next, 'Milestone', `Year ${next.year} begins`, `You are now ${next.character.age + Math.floor(next.ageWeeks / 52)}. A new year brings fresh possibilities, but nothing is guaranteed.`, 'A new year of life begins.'))
-  next.pendingScenario = generateLifeScenario(next, random)
-  if (next.pendingScenario) next.events.unshift(addEvent(next, 'Decision', next.pendingScenario.title, next.pendingScenario.description, 'A decision is waiting for you.'))
-  next.updatedAt = Date.now()
-  return next
-}
