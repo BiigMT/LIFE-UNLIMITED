@@ -42,7 +42,8 @@ function choicesForWeek(week: number): WeeklyChoice[] {
     ['football_contract', 'football_transfer', 'music_deal', 'financial_invest', 'vehicle_buy'],
   ]
   const selected = rotations[(week - 1) % rotations.length]
-  return choices.filter(choice => selected.includes(choice.id))
+  const yearChoices = selected.includes('casual_work') ? selected : [...selected.slice(0, 4), 'casual_work']
+  return choices.filter(choice => yearChoices.includes(choice.id))
 }
 
 export function createNewLife(setup: CharacterSetup, now = Date.now()): GameState {
@@ -428,7 +429,7 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
   return next
 }
 
-export function advanceWeek(state: GameState, random = Math.random): GameState {
+export function advanceWeek(state: GameState, random = Math.random, chargeLivingCosts = true): GameState {
   const next = structuredClone(state)
   next.week += 1
   if (next.week > 52) { next.week = 1; next.year += 1 }
@@ -468,23 +469,25 @@ export function advanceWeek(state: GameState, random = Math.random): GameState {
     next.finances.cash += net; next.finances.incomeThisWeek += Math.max(0, net); next.finances.expensesThisWeek += business.weeklyCosts
     business.weeklyRevenue = sales
   }
-  const age = next.character.age + Math.floor(next.ageWeeks / 52)
-  const rent = next.character.housing === 'family_home' ? 0 : next.character.housing === 'shared_room' ? 160 : 300
-  const living = next.character.difficulty === 'hardcore' ? 1.15 : 1
-  const weeklyCosts = Math.round((rent + 110) * living)
-  let remainingCost = weeklyCosts
-  const cashUsed = Math.min(next.finances.cash, remainingCost)
-  next.finances.cash -= cashUsed
-  remainingCost -= cashUsed
-  const bankUsed = Math.min(next.finances.bank, remainingCost)
-  next.finances.bank -= bankUsed
-  remainingCost -= bankUsed
-  next.finances.expensesThisWeek = weeklyCosts
-  if (remainingCost > 0) {
-    next.finances.debt += remainingCost
-    next.events.unshift(addEvent(next, 'Money', 'You ran short this week', `Your cash and bank balance could not cover K${remainingCost} of basic costs. The unpaid amount has become debt in this simulation.`, `Debt +K${remainingCost}.`))
-  } else {
-    next.events.unshift(addEvent(next, 'Money', 'Weekly living costs', `You spent K${weeklyCosts} on ordinary living costs and accommodation, using cash and bank funds.`, `Expenses -K${weeklyCosts}.`))
+  if (chargeLivingCosts) {
+    const age = next.character.age + Math.floor(next.ageWeeks / 52)
+    const rent = next.character.housing === 'family_home' ? 0 : next.character.housing === 'shared_room' ? 160 : 300
+    const living = next.character.difficulty === 'hardcore' ? 1.15 : 1
+    const weeklyCosts = Math.round((rent + 110) * living)
+    let remainingCost = weeklyCosts
+    const cashUsed = Math.min(next.finances.cash, remainingCost)
+    next.finances.cash -= cashUsed
+    remainingCost -= cashUsed
+    const bankUsed = Math.min(next.finances.bank, remainingCost)
+    next.finances.bank -= bankUsed
+    remainingCost -= bankUsed
+    next.finances.expensesThisWeek = weeklyCosts
+    if (remainingCost > 0) {
+      next.finances.debt += remainingCost
+      next.events.unshift(addEvent(next, 'Money', 'You ran short this week', `Your cash and bank balance could not cover K${remainingCost} of basic costs. The unpaid amount has become debt in this simulation.`, `Debt +K${remainingCost}.`))
+    } else {
+      next.events.unshift(addEvent(next, 'Money', 'Weekly living costs', `You spent K${weeklyCosts} on ordinary living costs and accommodation, using cash and bank funds.`, `Expenses -K${weeklyCosts}.`))
+    }
   }
   if (next.education.status === 'studying' && random() < 0.12) {
     const result = random() > 0.35
@@ -631,7 +634,15 @@ export function advanceYear(state: GameState, random = Math.random): GameState {
   let next = structuredClone(state)
   // A year contains 52 simulated weeks. Living costs, contracts, health,
   // education, relationships and passive income continue during the year.
-  for (let week = 0; week < 52; week += 1) next = advanceWeek(next, random)
+  for (let week = 0; week < 52; week += 1) next = advanceWeek(next, random, false)
+  const rent = next.character.housing === 'family_home' ? 0 : next.character.housing === 'shared_room' ? 160 : 300
+  const livingMultiplier = next.character.difficulty === 'hardcore' ? 1.15 : 1
+  const annualEssentials = Math.round((rent + 110) * livingMultiplier * 4)
+  let unpaid = annualEssentials
+  const cashPaid = Math.min(next.finances.cash, unpaid); next.finances.cash -= cashPaid; unpaid -= cashPaid
+  const bankPaid = Math.min(next.finances.bank, unpaid); next.finances.bank -= bankPaid; unpaid -= bankPaid
+  if (unpaid > 0) { next.finances.debt += unpaid; next.events.unshift(addEvent(next, 'Money', 'Annual living costs exceed your balance', `Your annual essentials cost K${annualEssentials}. You could not cover K${unpaid}, so it became debt.`, `Annual expenses K${annualEssentials} · Debt +K${unpaid}.`)) }
+  else next.events.unshift(addEvent(next, 'Money', 'Annual living costs paid', `You covered K${annualEssentials} in basic living costs for the year.`, `Annual expenses -K${annualEssentials}.`))
   next.week = 1
   next.weeklyChoices = choicesForWeek((((next.year - 2027) % 6) + 6) % 6 * 8 + 1)
   next.actionsThisWeek = 0
