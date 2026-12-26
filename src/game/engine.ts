@@ -13,7 +13,7 @@ const choices: WeeklyChoice[] = [
   { id: 'football_training', title: '⚽ Train football', description: 'Improve fitness and technique. Selection is never guaranteed.', category: 'Football' },
   { id: 'football_trial', title: '🏟 Attend a football trial', description: 'Try to earn a place at a local club or academy.', category: 'Football' },
   { id: 'football_match', title: '🥅 Play a football match', description: 'Compete if you have a team or arrange a local fixture.', category: 'Football' },
-  { id: 'football_contract', title: '📝 Negotiate a club contract', description: 'Discuss terms if a club has shown serious interest.', category: 'Football' },
+  { id: 'football_contract', title: '📝 Negotiate a club contract', description: 'Discuss terms if a club has shown serious interest.', category: 'Football' },\n  { id: 'football_transfer', title: '🔁 Consider a club transfer', description: 'Review a transfer offer if another club has approached you.', category: 'Football' },
   { id: 'acting_practice', title: '🎬 Practise acting', description: 'Work on scenes, voice and screen presence.', category: 'Acting' },
   { id: 'acting_audition', title: '🎭 Attend an audition', description: 'Try for a commercial, local production or film role.', category: 'Acting' },
   { id: 'acting_role', title: '🎥 Work on a role', description: 'Take part in a production if you have secured a role.', category: 'Acting' },
@@ -37,7 +37,7 @@ function choicesForWeek(week: number): WeeklyChoice[] {
     ['football_training', 'music_release', 'business_start', 'family_time', 'social_post'],
     ['study', 'football_match', 'acting_practice', 'travel', 'casual_work'],
     ['music_network', 'acting_role', 'business_manage', 'property_invest', 'rest'],
-    ['football_contract', 'music_deal', 'vehicle_buy', 'spend_time_deborah', 'social_post'],
+    ['football_contract', 'football_transfer', 'music_deal', 'vehicle_buy', 'social_post'],
   ]
   const selected = rotations[(week - 1) % rotations.length]
   return choices.filter(choice => selected.includes(choice.id))
@@ -65,7 +65,7 @@ export function createNewLife(setup: CharacterSetup, now = Date.now()): GameStat
       { field: 'business', level: 'No business', active: false, experience: 0, income: 0, reputation: 0 },
     ],
     musicIndustry: { studioSkill: 4, catalogue: [], demos: [], label: 'Independent', dealOffer: '', rival: '', industryReputation: 2, lastReleaseWeek: 0, disputes: [] },
-    footballCareer: { club: '', division: 'Unattached', position: 'Forward / flexible', contractWeeks: 0, wage: 0, trialInvites: [], matches: 0, goals: 0, assists: 0, injuries: 0, fitnessStatus: 'Fit', agent: '' },
+    footballCareer: { club: '', division: 'Unattached', position: 'Forward / flexible', contractWeeks: 0, wage: 0, trialInvites: [], transferOffers: [], transferHistory: [], matches: 0, goals: 0, assists: 0, injuries: 0, fitnessStatus: 'Fit', agent: '' },
     actingCareer: { credits: [], auditions: 0, roles: 0, classes: 0, agent: '', currentProduction: '', totalEarnings: 0, reviews: [] },
     businesses: [], properties: [], vehicles: [], travelHistory: [], socialPosts: [], npcMemoryLog: [],
     followers: 720, week: 1, year: 2027, ageWeeks: 0, actionsThisWeek: 0, weeklyChoices: choicesForWeek(1),
@@ -178,7 +178,7 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
         const goals = score > 125 && random() < 0.35 ? 1 : 0
         const assists = score > 115 && random() < 0.25 ? 1 : 0
         next.footballCareer.goals += goals; next.footballCareer.assists += assists
-        const injury = random() < 0.045
+        if (next.footballCareer.matches >= 2 && next.footballCareer.transferOffers.length === 0 && random() < 0.14) next.footballCareer.transferOffers.push('Neighbouring district amateur club')\n        const injury = random() < 0.045
         if (injury) { next.footballCareer.injuries += 1; next.footballCareer.fitnessStatus = 'Recovering from a knock'; next.stats.health = clamp(next.stats.health - 4) }
         event = addEvent(next, 'Football', injury ? 'A match injury' : 'Local match report', `You played for ${next.footballCareer.club}. ${goals ? 'You scored.' : 'You did not score.'} ${assists ? 'You created a goal.' : ''} ${injury ? 'A knock forced you off and needs rest.' : 'The coach will judge your overall contribution.'}`, `Matches ${next.footballCareer.matches}; goals ${next.footballCareer.goals}; assists ${next.footballCareer.assists}.`)
       }
