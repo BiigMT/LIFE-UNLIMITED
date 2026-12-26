@@ -1,4 +1,4 @@
-import type { CharacterSetup, GameState, LifeAction, LifeEvent, LifeStats, PersonalityTraits, WeeklyChoice } from './types'
+import type { CharacterSetup, GameState, LifeAction, LifeEvent, LifeStats, PersonalityTraits, WeeklyChoice, LifeScenario } from './types'
 
 const clamp = (value: number, min = 0, max = 100) => Math.max(min, Math.min(max, value))
 const id = () => crypto.randomUUID()
@@ -71,7 +71,7 @@ export function createNewLife(setup: CharacterSetup, now = Date.now()): GameStat
     actingCareer: { credits: [], auditions: 0, roles: 0, classes: 0, agent: '', currentProduction: '', totalEarnings: 0, reviews: [] },
     businesses: [], properties: [], vehicles: [], travelHistory: [], socialPosts: [], npcMemoryLog: [],
     followers: 720, week: 1, year: 2027, ageWeeks: 0, actionsThisWeek: 0, weeklyChoices: choicesForWeek(1),
-    events: [event], achievements: ['Started EET studies', 'Released independent music'], createdAt: now, updatedAt: now,
+    events: [event], pendingScenario: null, achievements: ['Started EET studies', 'Released independent music'], createdAt: now, updatedAt: now,
   }
 }
 
@@ -520,8 +520,114 @@ export function advanceWeek(state: GameState, random = Math.random): GameState {
   return next
 }
 
+
+function generateLifeScenario(state: GameState, random: () => number): LifeScenario | null {
+  if (random() > 0.52) return null
+  const deborah = state.relationships.some(person => person.name === 'Deborah')
+  const bernard = state.relationships.some(person => person.name.startsWith('Bernard'))
+  const options: LifeScenario[] = [
+    ...(deborah ? [{
+      id: 'deborah_conversation', source: 'Relationships', title: 'Deborah wants a serious conversation',
+      description: 'Deborah says she has been thinking about the relationship. She wants to talk about time, trust and where things are heading. How do you respond?',
+      choices: [
+        { id: 'listen', label: 'Put your phone away and listen', detail: 'Make time for an honest conversation.' },
+        { id: 'promise', label: 'Promise to do better', detail: 'Reassure her, but you will need to follow through.' },
+        { id: 'avoid', label: 'Tell her you are too busy', detail: 'Protect your schedule, but risk hurting her.' },
+      ],
+    }] : []),
+    ...(bernard ? [{
+      id: 'bernard_collaboration', source: 'Friendship & Music', title: 'Bernard has an idea',
+      description: 'Bernard (Young Latel) wants the two of you to work on a track together. He thinks a collaboration could help both of you, but you have different priorities.',
+      choices: [
+        { id: 'collaborate', label: 'Work on the song together', detail: 'Spend time and creative energy on the collaboration.' },
+        { id: 'solo', label: 'Focus on your own music', detail: 'Keep control of your own direction.' },
+      ],
+    }] : []),
+    ...(state.education.status === 'studying' ? [{
+      id: 'lecturer_warning', source: 'Education', title: 'A lecturer asks to see you',
+      description: 'Your lecturer has noticed your attendance and recent performance. You are given a chance to address the situation before it becomes a formal academic problem.',
+      choices: [
+        { id: 'seek_help', label: 'Ask for guidance and a study plan', detail: 'Put your studies first for a while.' },
+        { id: 'make_excuse', label: 'Make an excuse and leave', detail: 'Avoid an uncomfortable conversation.' },
+      ],
+    }] : []),
+    ...(state.musicIndustry.catalogue.length > 0 ? [{
+      id: 'producer_opportunity', source: 'Music Industry', title: 'A producer offers a collaboration',
+      description: 'A local producer has heard one of your releases. They are willing to work with you, but they expect you to contribute to studio costs.',
+      choices: [
+        { id: 'pay_session', label: 'Pay K80 and record together', detail: 'Invest in a possible new connection.' },
+        { id: 'negotiate_session', label: 'Ask to split the cost', detail: 'Try to protect your limited money.' },
+        { id: 'decline_session', label: 'Decline for now', detail: 'Keep your money and wait for another chance.' },
+      ],
+    }] : []),
+    {
+      id: 'family_request', source: 'Family', title: 'A family member needs help',
+      description: 'Someone in your family has asked for financial help with an unexpected problem. You are not wealthy, and helping will affect your own plans.',
+      choices: [
+        { id: 'help_family', label: 'Give K100 to help', detail: 'Support your family if you can afford it.' },
+        { id: 'small_help', label: 'Offer what you can', detail: 'Give K30 and explain your situation.' },
+        { id: 'refuse_help', label: 'Explain that you cannot help', detail: 'Protect your finances.' },
+      ],
+    },
+  ]
+  return options[Math.floor(random() * options.length)] ?? null
+}
+
+export function resolveLifeScenario(state: GameState, choiceId: string): GameState {
+  if (!state.pendingScenario) return state
+  const next = structuredClone(state)
+  const scenario = next.pendingScenario!
+  const person = (name: string) => next.relationships.find(item => item.name === name || item.name.startsWith(name))
+  let title = 'You made a decision'
+  let description = 'You chose how to respond to the situation.'
+  let impact = 'Your choice has consequences.'
+  const pay = (amount: number) => {
+    const cash = Math.min(next.finances.cash, amount)
+    next.finances.cash -= cash
+    const bank = Math.min(next.finances.bank, amount - cash)
+    next.finances.bank -= bank
+    next.finances.debt += amount - cash - bank
+  }
+  switch (scenario.id) {
+    case 'deborah_conversation': {
+      const deborah = person('Deborah')
+      if (choiceId === 'listen') { if (deborah) { deborah.closeness = clamp(deborah.closeness + 5); deborah.trust = clamp(deborah.trust + 5); deborah.memories.unshift('You made time for an honest conversation.') } next.stats.stress = clamp(next.stats.stress - 3); title = 'You listened to Deborah'; description = 'You gave her your full attention. The conversation was not perfect, but she felt heard.'; impact = 'Relationship closeness +5 · Trust +5 · Stress -3.' }
+      else if (choiceId === 'promise') { if (deborah) { deborah.closeness = clamp(deborah.closeness + 2); deborah.trust = clamp(deborah.trust + 1); deborah.memories.unshift('You promised to make more time for the relationship.') } title = 'You promised to do better'; description = 'Deborah appreciated the reassurance, but she will judge the promise by what you do next.'; impact = 'Closeness +2 · Trust +1.' }
+      else { if (deborah) { deborah.closeness = clamp(deborah.closeness - 5); deborah.trust = clamp(deborah.trust - 4) } title = 'Deborah felt dismissed'; description = 'You told her you were too busy. The conversation ended badly, and the issue remains unresolved.'; impact = 'Closeness -5 · Trust -4.' }
+      break
+    }
+    case 'bernard_collaboration': {
+      const friend = person('Bernard')
+      if (choiceId === 'collaborate') { next.stats.music = clamp(next.stats.music + 2); next.stats.social = clamp(next.stats.social + 2); if (friend) { friend.closeness = clamp(friend.closeness + 4); friend.memories.unshift('You worked together on a music idea.') } title = 'You and Bernard started a track'; description = 'You exchanged ideas and began working on a song. It may not become a hit, but the collaboration strengthened your connection.'; impact = 'Music +2 · Social +2 · Friendship closeness +4.' }
+      else { if (friend) friend.closeness = clamp(friend.closeness - 2); title = 'You chose to work alone'; description = 'Bernard understood, although he was disappointed that you did not take up the idea.'; impact = 'Friendship closeness -2.' }
+      break
+    }
+    case 'lecturer_warning': {
+      if (choiceId === 'seek_help') { next.education.attendance = clamp(next.education.attendance + 2); next.education.gradeAverage = clamp(next.education.gradeAverage + 3); next.education.examReadiness = clamp(next.education.examReadiness + 5); next.stats.stress = clamp(next.stats.stress + 2); title = 'You asked for academic support'; description = 'Your lecturer helped you identify the topics and deadlines that need attention. You have a clearer plan.'; impact = 'Attendance +2 · Grades +3 · Exam readiness +5.' }
+      else { next.education.gradeAverage = clamp(next.education.gradeAverage - 3); next.education.attendance = clamp(next.education.attendance - 2); title = 'You ignored the warning'; description = 'You left without a plan. The academic issues are still there and may become harder to fix.'; impact = 'Attendance -2 · Grades -3.' }
+      break
+    }
+    case 'producer_opportunity': {
+      if (choiceId === 'pay_session' && next.finances.cash + next.finances.bank >= 80) { pay(80); next.stats.music = clamp(next.stats.music + 2); next.musicIndustry.studioSkill = clamp(next.musicIndustry.studioSkill + 2); next.musicIndustry.demos.push(`Producer collab W${next.week}-${next.year}`); title = 'You recorded with the producer'; description = 'The session produced a new demo and gave you a useful studio connection. There is no guarantee the track will perform.'; impact = 'Money -K80 · Music +2 · New demo recorded.' }
+      else if (choiceId === 'negotiate_session') { next.musicIndustry.industryReputation = clamp(next.musicIndustry.industryReputation + 1); title = 'You negotiated a shared session'; description = 'The producer agreed to discuss a cheaper split-cost session later. Nothing has been recorded yet.'; impact = 'Industry reputation +1 · No money spent.' }
+      else { title = 'You passed on the session'; description = 'You decided not to spend money right now. The producer moved on to other work.'; impact = 'No money spent.' }
+      break
+    }
+    case 'family_request': {
+      if (choiceId === 'help_family') { pay(100); next.personality.kindness = clamp(next.personality.kindness + 2); title = 'You helped your family'; description = 'You contributed K100 towards the problem. It put pressure on your budget, but your family appreciated the support.'; impact = 'Family support -K100 · Kindness +2.' }
+      else if (choiceId === 'small_help') { pay(30); next.personality.kindness = clamp(next.personality.kindness + 1); title = 'You helped with what you could'; description = 'You explained your situation and contributed a smaller amount. It was not everything they needed, but it helped.'; impact = 'Family support -K30 · Kindness +1.' }
+      else { title = 'You could not help financially'; description = 'You explained that your own finances were limited. The family member was disappointed, but you avoided taking on more costs.'; impact = 'No money spent.' }
+      break
+    }
+  }
+  next.pendingScenario = null
+  next.events.unshift(addEvent(next, scenario.source, title, description, impact))
+  next.updatedAt = Date.now()
+  return next
+}
+
 export function advanceYear(state: GameState, random = Math.random): GameState {
-  if (state.actionsThisWeek < 1) return state
+  if (state.actionsThisWeek < 1 || state.pendingScenario) return state
   let next = structuredClone(state)
   // A year contains 52 simulated weeks. Living costs, contracts, health,
   // education, relationships and passive income continue during the year.
@@ -532,6 +638,8 @@ export function advanceYear(state: GameState, random = Math.random): GameState {
   next.events = next.events.slice(0, 100)
   next.npcMemoryLog = next.npcMemoryLog.slice(0, 100)
   next.events.unshift(addEvent(next, 'Milestone', `Year ${next.year} begins`, `You are now ${next.character.age + Math.floor(next.ageWeeks / 52)}. A new year brings fresh possibilities, but nothing is guaranteed.`, 'A new year of life begins.'))
+  next.pendingScenario = generateLifeScenario(next, random)
+  if (next.pendingScenario) next.events.unshift(addEvent(next, 'Decision', next.pendingScenario.title, next.pendingScenario.description, 'A decision is waiting for you.'))
   next.updatedAt = Date.now()
   return next
 }
