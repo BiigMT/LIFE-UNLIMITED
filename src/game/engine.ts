@@ -154,9 +154,9 @@ function applyCrossSystemConsequences(state: GameState, action: LifeAction, rand
 }
 
 export function performWeeklyAction(state: GameState, action: LifeAction, random = Math.random, customText = ''): GameState {
-  if (state.actionsThisWeek >= 1) return state
+  if (state.actionsThisWeek >= 3) return state
   const next = structuredClone(state)
-  next.actionsThisWeek = 1
+  next.actionsThisWeek += 1
   next.finances.incomeThisWeek = 0
   next.finances.expensesThisWeek = 0
   const hard = next.character.difficulty === 'hardcore'
@@ -516,6 +516,22 @@ export function advanceWeek(state: GameState, random = Math.random): GameState {
     next.achievements.push(`Turned ${age}`)
     next.events.unshift(addEvent(next, 'Milestone', `You turned ${age}`, 'Another year of life has passed. Your circumstances and choices continue to shape what comes next.', 'Age milestone reached.'))
   }
+  next.updatedAt = Date.now()
+  return next
+}
+
+export function advanceYear(state: GameState, random = Math.random): GameState {
+  if (state.actionsThisWeek < 1) return state
+  let next = structuredClone(state)
+  // A year contains 52 simulated weeks. Living costs, contracts, health,
+  // education, relationships and passive income continue during the year.
+  for (let week = 0; week < 52; week += 1) next = advanceWeek(next, random)
+  next.week = 1
+  next.weeklyChoices = choicesForWeek((((next.year - 2027) % 6) + 6) % 6 * 8 + 1)
+  next.actionsThisWeek = 0
+  next.events = next.events.slice(0, 100)
+  next.npcMemoryLog = next.npcMemoryLog.slice(0, 100)
+  next.events.unshift(addEvent(next, 'Milestone', `Year ${next.year} begins`, `You are now ${next.character.age + Math.floor(next.ageWeeks / 52)}. A new year brings fresh possibilities, but nothing is guaranteed.`, 'A new year of life begins.'))
   next.updatedAt = Date.now()
   return next
 }
