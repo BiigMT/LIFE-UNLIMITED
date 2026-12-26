@@ -332,7 +332,7 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
     }
     case 'social_post': {
       const likes=Math.round(next.followers*(0.015+random()*0.06));const comments=Math.round(likes*(0.02+random()*0.06));const gained=random()<0.08?Math.round(1+random()*25):0
-      next.followers+=gained;next.socialPosts.unshift({text:`A life update from ${next.character.stageName||next.character.name}`,week:next.week,year:next.year,likes,comments,followersGained:gained})
+      next.followers+=gained;next.socialPosts.unshift({text:customText.trim()||`A life update from ${next.character.stageName||next.character.name}`,week:next.week,year:next.year,likes,comments,followersGained:gained})
       event=addEvent(next,'Social media','A post goes live',`Your post received ${likes} likes and ${comments} comments. ${gained? `You gained ${gained} followers.`:'It did not spread beyond your usual audience.'}`,'Online attention is not the same as income.')
       break
     }
