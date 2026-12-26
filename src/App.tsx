@@ -40,7 +40,9 @@ function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => voi
 function Dashboard() {
   const { game, doAction, nextWeek, resolveScenario } = useGameStore()
   const [custom, setCustom] = useState('')
-  const [tab, setTab] = useState<'life'|'education'|'people'|'music'|'football'|'acting'|'money'>('life')
+  const [tab, setTab] = useState<'life'|'education'|'people'|'music'|'football'|'acting'|'money'|'social'>('life')
+  const [socialApp, setSocialApp] = useState<'home'|'instagram'|'x'|'tiktok'|'youtube'|'facebook'|'spotify'>('home')
+  const [socialDraft, setSocialDraft] = useState('')
   if (!game) return null
   const age = game.character.age + Math.floor(game.ageWeeks / 52)
   const cash = game.finances.cash + game.finances.bank
@@ -60,6 +62,7 @@ function Dashboard() {
     {id:'football',label:'Football',icon:'⚽'},
     {id:'acting',label:'Acting',icon:'🎬'},
     {id:'money',label:'Money',icon:'💰'},
+    {id:'social',label:'Social',icon:'📱'},
   ] as const
   const renderActions = (categories: string[], heading: string, intro: string) => {
     const available = game.weeklyChoices.filter(choice => categories.includes(choice.category))
@@ -137,6 +140,22 @@ function Dashboard() {
       {renderActions(['Work','Business','Assets','Finance','Travel'], 'Make a financial or business move', 'Find income, build something, invest or spend on your lifestyle.')}
     </div>}
 
+    {tab==='social'&&<div className="tab-content social-page">
+      <section className="tab-intro"><span className="small-kicker">YOUR DIGITAL LIFE</span><h2>Social world</h2><p>Check your public image, see what people are talking about, follow your music journey and share updates. The world keeps posting even when you are offline.</p></section>
+      <section className="social-profile-strip"><div className="social-profile-avatar">{(game.character.stageName||game.character.name).charAt(0).toUpperCase()}</div><div><b>{game.character.stageName||game.character.name}</b><small>@{(game.character.stageName||game.character.name).toLowerCase().replace(/[^a-z0-9]/g,'')}</small><span>{game.followers.toLocaleString()} total audience · {game.socialPosts.length} posts</span></div></section>
+      <div className="social-app-grid">
+        {[['instagram','◎','Instagram','#e65c9c'],['x','𝕏','X / Twitter','#e7edf1'],['tiktok','♪','TikTok','#53e5db'],['youtube','▶','YouTube','#ff5555'],['facebook','f','Facebook','#5798ff'],['spotify','≋','Spotify','#25d879']].map(([id,icon,name,color])=><button type="button" key={id} className={socialApp===id?'social-app selected':'social-app'} onClick={()=>setSocialApp(id as typeof socialApp)}><span style={{color}}>{icon}</span><b>{name}</b></button>)}
+      </div>
+      <section className="social-network-panel">
+        <div className="social-network-head"><div><span className="small-kicker">{socialApp==='home'?'YOUR SOCIAL FEED':socialApp.toUpperCase()}</span><h3>{socialApp==='home'?'What is happening?':socialApp==='x'?'Latest posts':socialApp==='spotify'?'Music & listening':'Your feed'}</h3></div><button type="button" onClick={()=>setSocialApp('home')}>HOME</button></div>
+        {socialApp==='home'&&<div className="social-network-stats"><div><b>{game.followers.toLocaleString()}</b><small>Combined followers</small></div><div><b>{game.musicIndustry.catalogue.reduce((sum,item)=>sum+item.streams,0).toLocaleString()}</b><small>Music streams</small></div><div><b>{game.socialPosts.reduce((sum,item)=>sum+item.likes,0).toLocaleString()}</b><small>Total likes</small></div></div>}
+        {socialApp==='spotify'&&<article className="social-feed-post"><div className="social-post-author">♫ SOUNDIFY <small>Music profile</small></div><b>Your artist catalogue</b><p>{game.musicIndustry.catalogue.length?game.musicIndustry.catalogue.map(track=>track.title+' · '+track.streams.toLocaleString()+' streams').join(' / '):'You have not released music yet. Record and release tracks to build your catalogue.'}</p></article>}
+        {game.socialPosts.filter(post=>socialApp==='home'||socialApp==='instagram'||socialApp==='x'||socialApp==='tiktok'||socialApp==='youtube'||socialApp==='facebook').map((post,i)=><article className="social-feed-post own-post" key={i}><div className="social-post-author"><span className="mini-avatar">{(game.character.stageName||game.character.name).charAt(0)}</span><div><b>{game.character.stageName||game.character.name}</b><small>@{socialApp==='x'?'': '· '}Week {post.week}, {post.year}</small></div><span className="own-tag">YOU</span></div><p>{post.text}</p><div className="social-post-reactions"><span>♡ {post.likes.toLocaleString()}</span><span>▢ {post.comments.toLocaleString()} comments</span><span>↗ {post.followersGained} new</span></div></article>)}
+        {socialApp!=='spotify'&&<><div className="social-section-label">AROUND YOU</div>
+        {game.events.slice(0,5).map((event,i)=><article className="social-feed-post world-post" key={event.id}><div className="social-post-author"><span className="mini-avatar world-avatar">{event.category.charAt(0)}</span><div><b>{i===0?'Kabwe Updates':event.category==='Music'?'Zed Music Watch':event.category==='Football'?'Local Football Hub':'Your community'}</b><small>Community update · {event.week}/{event.year}</small></div></div><b>{event.title}</b><p>{event.description}</p><div className="social-post-reactions"><span>♡ {12+i*17}</span><span>◯ {2+i*3} comments</span><span>↗ Share</span></div></article>)}</>}
+        {socialApp!=='spotify'&&<div className="social-compose"><label>Share something with your audience</label><textarea className="text-input" rows={3} value={socialDraft} onChange={e=>setSocialDraft(e.target.value)} placeholder="What's happening in your life? A new song, a thought, a moment..."/><button type="button" className="primary-button" disabled={!socialDraft.trim()||game.actionsThisWeek>=3||!!game.pendingScenario} onClick={()=>{void doAction('social_post',socialDraft);setSocialDraft('')}}>PUBLISH POST <span>↗</span></button><small>Publishing uses one of your three weekly activity slots. Reactions are simulated and not guaranteed.</small></div>}
+      </section>
+    </div>}
     <div className="next-week-dock"><div><b>WEEK {game.week} OF 52</b><small>{game.actionsThisWeek} of 3 decisions used · Your choices are saved automatically</small></div><button type="button" disabled={game.actionsThisWeek<1||!!game.pendingScenario} onClick={()=>{setCustom('');void nextWeek()}}>NEXT WEEK <span>→</span></button></div>
     <p className="autosave-note">● Your life saves automatically on this device.</p>
   </main>
