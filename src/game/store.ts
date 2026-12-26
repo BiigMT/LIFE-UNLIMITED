@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { CharacterSetup, GameState, LifeAction } from './types'
-import { advanceYear, createNewLife, performWeeklyAction } from './engine'
+import { advanceYear, createNewLife, performWeeklyAction, resolveLifeScenario } from './engine'
 import { deleteLife, loadLives, saveLife } from './database'
 
 interface GameStore {
@@ -11,6 +11,7 @@ interface GameStore {
   doAction: (action: LifeAction, customText?: string) => Promise<void>
   nextWeek: () => Promise<void>
   continueLife: (id: string) => Promise<void>
+  resolveScenario: (choiceId: string) => Promise<void>
   removeLife: (id: string) => Promise<void>
 }
 
@@ -26,7 +27,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
   doAction: async (action, customText) => {
     const current = get().game
-    if (!current || current.actionsThisWeek >= 3) return
+    if (!current || current.actionsThisWeek >= 3 || current.pendingScenario) return
     const game = performWeeklyAction(current, action, Math.random, customText)
     set({ game })
     await saveLife(game)
@@ -34,8 +35,16 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
   nextWeek: async () => {
     const current = get().game
-    if (!current || current.actionsThisWeek < 1) return
+    if (!current || current.actionsThisWeek < 1 || current.pendingScenario) return
     const game = advanceYear(current)
+    set({ game })
+    await saveLife(game)
+    await get().refreshSaves()
+  },
+  resolveScenario: async (choiceId) => {
+    const current = get().game
+    if (!current?.pendingScenario) return
+    const game = resolveLifeScenario(current, choiceId)
     set({ game })
     await saveLife(game)
     await get().refreshSaves()
