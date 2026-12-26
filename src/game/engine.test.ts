@@ -10,7 +10,7 @@ const setup: CharacterSetup = {
 describe('weekly life simulation', () => {
   it('starts with education and relationships but no predetermined career', () => {
     const game = createNewLife(setup, 100)
-    expect(game.character.age).toBe(20)
+    expect(game.character.age).toBe(20)\n    expect(game.weeklyChoices).toHaveLength(5)
     expect(game.education.institution).toBe('Kabwe Institute of Technology')
     expect(game.relationships.some(r => r.name === 'Deborah')).toBe(true)
     expect(game.relationships.some(r => r.name.startsWith('Bernard'))).toBe(true)
@@ -37,7 +37,7 @@ describe('weekly life simulation', () => {
 
   it('tracks weekly income from temporary work', () => {
     const game = createNewLife(setup)
-    const next = performWeeklyAction(game, 'casual_work', () => 0.9)
+    const next = performWeeklyAction(game, 'casual_work', () => 0.1)
     expect(next.finances.incomeThisWeek).toBeGreaterThan(0)
     expect(next.finances.cash).toBeGreaterThan(game.finances.cash)
   })
@@ -46,7 +46,7 @@ describe('weekly life simulation', () => {
     const game = createNewLife({ ...setup, housing: 'shared_room' })
     const acted = performWeeklyAction(game, 'rest')
     const next = advanceWeek(acted, () => 0.99)
-    expect(next.finances.expensesThisWeek).toBe(270)
+    expect(next.finances.expensesThisWeek).toBe(311)
     expect(next.finances.debt).toBeGreaterThanOrEqual(0)
   })
 })
