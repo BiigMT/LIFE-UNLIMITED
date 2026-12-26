@@ -1,5 +1,7 @@
-const CACHE_NAME = 'life-unlimited-shell-v1'
-const APP_SHELL = ['/','/index.html']
+const BASE_PATH = new URL('./', self.location.href).pathname
+const INDEX_PATH = new URL('index.html', self.location.href).pathname
+const CACHE_NAME = 'life-unlimited-shell-v2'
+const APP_SHELL = [BASE_PATH, INDEX_PATH]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -19,17 +21,18 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return
+  const url = new URL(request.url)
+  if (request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(BASE_PATH)) return
 
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
           const copy = response.clone()
-          void caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy))
+          void caches.open(CACHE_NAME).then((cache) => cache.put(INDEX_PATH, copy))
           return response
         })
-        .catch(async () => (await caches.match('/index.html')) || (await caches.match('/')))
+        .catch(async () => (await caches.match(INDEX_PATH)) || (await caches.match(BASE_PATH)))
     )
     return
   }
