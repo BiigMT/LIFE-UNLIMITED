@@ -22,6 +22,7 @@ export interface FinanceState {
 export interface Relationship {
   id: string; name: string; role: string; closeness: number; trust: number; status: string; notes: string
   memories: string[]
+  occupation?: string; location?: string; personality?: string; mood?: string; relationshipStage?: string; lastInteractionWeek?: number
 }
 export interface EducationState {
   institution: string; programme: string; status: 'studying' | 'completed' | 'not_enrolled'
