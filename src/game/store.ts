@@ -4,6 +4,7 @@ import { advanceWeek, createNewLife, performWeeklyAction, resolveLifeScenario, s
 import { deleteLife, loadLives, saveLife } from './database'
 import { advanceLivingWorld } from './world'
 import { advanceWorldSystems, interactWithNpc, startWorldActivity, travelWorld } from './prototypeSystems'
+import { buyZambiaTicket, type ZambiaRoute } from './ZambiaTravel'
 
 interface GameStore {
   game: GameState | null
@@ -23,6 +24,7 @@ interface GameStore {
   travelToWorldPlace: (location: string) => Promise<void>
   startWorldActivity: (activityId: string) => Promise<void>
   interactWithWorldNpc: (personId: string, kind: 'talk'|'invite'|'greet') => Promise<void>
+  buyZambiaTicket: (route: ZambiaRoute) => Promise<void>
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
@@ -71,6 +73,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   travelToWorldPlace: async (location) => { const current=get().game;if(!current)return;const game=travelWorld(current,location);set({game});await saveLife(game) },
   startWorldActivity: async (activityId) => { const current=get().game;if(!current)return;const game=startWorldActivity(current,activityId);set({game});await saveLife(game) },
   interactWithWorldNpc: async (personId,kind) => { const current=get().game;if(!current)return;const game=interactWithNpc(current,personId,kind);set({game});await saveLife(game) },
+  buyZambiaTicket: async (route) => { const current=get().game;if(!current)return;const game=buyZambiaTicket(current,route);if(game===current)return;set({game});await saveLife(game);await get().refreshSaves() },
   removeLife: async (id) => {
     await deleteLife(id)
     if (get().game?.id === id) set({ game: null })
