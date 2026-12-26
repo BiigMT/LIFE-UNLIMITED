@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useGameStore } from './game/store'
 import type { CharacterSetup, Difficulty, Housing } from './game/types'
+import { WORLD_TICK_REAL_MS } from './game/world'
 
 const cities = ['Kabwe', 'Lusaka', 'Kitwe', 'Ndola', 'Livingstone', 'Chipata', 'Solwezi', 'Mansa', 'Kasama', 'Chingola']
 
@@ -38,14 +39,15 @@ function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => voi
 }
 
 function Dashboard() {
-  const { game, doAction, nextWeek, resolveScenario, sendMessage, callContact, finishCall } = useGameStore()
+  const { game, doAction, nextWeek, resolveScenario, sendMessage, callContact, finishCall, advanceWorld } = useGameStore()
   const [custom, setCustom] = useState('')
-  const [tab, setTab] = useState<'life'|'education'|'people'|'music'|'football'|'acting'|'money'|'social'>('life')
+  const [tab, setTab] = useState<'life'|'world'|'education'|'people'|'music'|'football'|'acting'|'money'|'social'>('life')
   const [socialApp, setSocialApp] = useState<'home'|'instagram'|'x'|'tiktok'|'youtube'|'facebook'|'spotify'>('home')
   const [phoneView,setPhoneView]=useState<'apps'|'messages'|'call'>('apps')
   const [activeContact,setActiveContact]=useState('Bernard (Young Latel)')
   const [messageTopic,setMessageTopic]=useState('How are you?')
   const [messageDraft,setMessageDraft]=useState('')
+  useEffect(()=>{ if(tab!=='world') return; const timer=window.setInterval(()=>{void advanceWorld(60)},WORLD_TICK_REAL_MS); return ()=>window.clearInterval(timer) },[tab,advanceWorld])
   if (!game) return null
   const age = game.character.age + Math.floor(game.ageWeeks / 52)
   const cash = game.finances.cash + game.finances.bank
@@ -59,6 +61,7 @@ function Dashboard() {
   ]
   const tabs = [
     {id:'life',label:'Life',icon:'📖'},
+    {id:'world',label:'World',icon:'🌍'},
     {id:'education',label:'Education',icon:'🎓'},
     {id:'people',label:'People',icon:'👥'},
     {id:'music',label:'Music',icon:'🎤'},
@@ -79,7 +82,7 @@ function Dashboard() {
   return <main className="bitlife-shell">
     <header className="bitlife-topbar">
       <div className="brand"><span className="brand-mark">LU</span><div><b>LIFE UNLIMITED</b><small>YOUR LIFE SIMULATOR</small></div></div>
-      <span className="year-chip">WEEK {game.week} / 52</span>
+      <span className="year-chip">DAY {game.worldDay??1} · {String(Math.floor((game.worldTimeMinutes??480)/60)).padStart(2,'0')}:{String((game.worldTimeMinutes??480)%60).padStart(2,'0')}</span>
     </header>
 
     <section className="life-identity">
@@ -103,6 +106,12 @@ function Dashboard() {
       <div className="custom-action-bitlife"><label className="field-label">Your own decision</label><textarea className="text-input" rows={2} value={custom} onChange={e=>setCustom(e.target.value)} placeholder="Describe what you want to do this week..."/><button type="button" className="secondary-button" disabled={game.actionsThisWeek>=3||!!game.pendingScenario||!custom.trim()} onClick={()=>{void doAction('custom',custom);setCustom('')}}>MAKE IT HAPPEN</button></div>
     </div>}
 
+    {tab==='world'&&<div className="tab-content world-page">
+      <section className="world-header"><span className="small-kicker">LIVING WORLD · ${game.character.city.toUpperCase()}</span><h2>Your city, your life.</h2><p>Time moves while you are in the world. Open a message, read a story or enter another menu and time pauses.</p><div className="world-clock"><b>{String(Math.floor((game.worldTimeMinutes??480)/60)).padStart(2,'0')}:{String((game.worldTimeMinutes??480)%60).padStart(2,'0')}</b><span>DAY {game.worldDay??1} · {game.character.city}</span><small>5 real minutes = 24 in-game hours</small></div><p className="world-pause-note">⏸ Time is paused outside this World screen.</p></section>
+      <section className="world-locations"><h3>Where do you want to go?</h3>{[['🏠','Home','Your room and personal space'],['🎓','KIT Campus','Lectures, classmates and campus life'],['☕','Town centre','Shops, errands and people passing through'],['🎙','Recording studio','Music sessions and local artists'],['⚽','Football ground','Training, matches and local players'],['🚌','Bus station','Travel and unexpected encounters']].map(([icon,name,desc])=><button type="button" className={game.worldLocation===name?'world-location selected':'world-location'} key={name} onClick={()=>void useGameStore.getState().setWorldLocation(name)}><span>{icon}</span><div><b>{name}</b><small>{desc}</small></div><strong>›</strong></button>)}</section>
+      <section className="world-people"><div className="feed-heading"><h2>People nearby</h2><span>THEIR LIVES CONTINUE</span></div>{game.relationships.filter(person=>!game.worldLocation||person.location===game.worldLocation||person.location===game.character.city||game.worldLocation==='Town centre').slice(0,12).map(person=><article className="world-person" key={person.id}><div className="person-avatar">{person.name.charAt(0)}</div><div><b>{person.name}</b><small>{person.occupation||person.role} · {person.currentActivity||'Going about their day'}</small><small className="world-mood">{person.mood||'Neutral'} · Stress {person.stressLevel??25}%</small></div></article>)}</section>
+      <section className="world-note"><b>Offline town simulation</b><p>Residents follow daily routines and update their activities as the clock advances. This is the first working layer; deeper autonomous choices, conversations and NPC-to-NPC events will be built on top of it.</p></section>
+    </div>}
     {tab==='education'&&<div className="tab-content">
       <section className="tab-intro"><span className="small-kicker">STUDIES & QUALIFICATIONS</span><h2>Your education</h2><p>Attendance, assignments and preparation matter. Neglecting your studies can close doors later.</p></section>
       <article className="career-bitlife-card"><h3>🏫 Current programme</h3><b>{game.education.programme}</b><p>{game.education.institution} · {game.education.status.replace('_',' ')}</p><div className="career-metrics"><span>Attendance <b>{game.education.attendance}%</b></span><span>Grades <b>{game.education.gradeAverage}%</b></span><span>Exam prep <b>{game.education.examReadiness}%</b></span></div><p>Assignments completed: {game.education.assignments}</p></article>
