@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useGameStore } from './game/store'
 import type { Aspiration, CharacterSetup, Difficulty, Housing, LifeAction } from './game/types'
 
+const zambianCities = ['Lusaka', 'Kitwe', 'Ndola', 'Kabwe', 'Livingstone', 'Chipata', 'Solwezi', 'Mansa', 'Kasama', 'Chingola']
+
 const moneyOptions = [
   { label: 'Starting from zero', value: 0 },
   { label: 'K500 — barely getting by', value: 500 },
@@ -21,6 +23,7 @@ const actions: { id: LifeAction; title: string; detail: string; icon: string }[]
 function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => void }) {
   const [name, setName] = useState('')
   const [age, setAge] = useState(18)
+  const [city, setCity] = useState('Lusaka')
   const [money, setMoney] = useState(0)
   const [housing, setHousing] = useState<Housing>('family_home')
   const [aspiration, setAspiration] = useState<Aspiration>('stability')
@@ -34,6 +37,8 @@ function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => voi
       <p className="intro">The exams are behind you. The future is uncertain. No admission, job, money or success is waiting for you automatically.</p>
       <label className="field-label">What is your character's name?</label>
       <input className="text-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter a name" maxLength={24} />
+      <label className="field-label">Where in Zambia does your story begin?</label>
+      <select className="text-input" value={city} onChange={(e) => setCity(e.target.value)}>{zambianCities.map((place) => <option key={place} value={place}>{place}</option>)}</select>
       <div className="two-fields">
         <div><label className="field-label">Starting age</label><select className="text-input" value={age} onChange={(e) => setAge(Number(e.target.value))}>{[17,18,19,20,21,22,23,24,25].map((n) => <option key={n} value={n}>{n} years old</option>)}</select></div>
         <div><label className="field-label">Difficulty</label><select className="text-input" value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)}><option value="relaxed">Relaxed</option><option value="realistic">Realistic</option><option value="hardcore">Hardcore</option></select></div>
@@ -50,7 +55,7 @@ function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => voi
       <select className="text-input" value={aspiration} onChange={(e) => setAspiration(e.target.value as Aspiration)}>
         <option value="stability">A stable life</option><option value="education">Education and qualifications</option><option value="music">A music career</option><option value="football">A football career</option><option value="business">Business and wealth</option><option value="creative">A creative career</option>
       </select>
-      <button className="primary-button" disabled={!name.trim()} onClick={() => onStart({ name: name.trim(), age, startingMoney: money, housing, aspiration, difficulty })}>CREATE MY LIFE <span>→</span></button>
+      <button className="primary-button" disabled={!name.trim()} onClick={() => onStart({ name: name.trim(), city, age, startingMoney: money, housing, aspiration, difficulty })}>CREATE MY LIFE <span>→</span></button>
       <p className="fine-print">Zambia · January 2027 · Offline-first · Your choices shape what happens next</p>
     </section>
   </main>
@@ -67,7 +72,7 @@ function Dashboard() {
   ]
   return <main className="game-shell">
     <header className="game-header"><div className="brand"><span className="brand-mark">LU</span><div><b>LIFE UNLIMITED</b><small>THE LONG GAME</small></div></div><span className="difficulty-tag">{game.character.difficulty.toUpperCase()}</span></header>
-    <section className="welcome-panel"><div className="eyebrow">ZAMBIA · {new Date(game.year, game.month - 1, game.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()}</div><h1>{game.character.name}<span>, age {game.character.age + Math.floor((game.year - 2027) + (game.month - 1) / 12)}</span></h1><p>Grade 12 is behind you. Your next chapter is still unwritten.</p><div className="money-line"><span>AVAILABLE CASH</span><strong>K{game.money.toLocaleString('en-US')}</strong></div><div className="sub-meta">{housingLabel} <span>•</span> {game.character.aspiration.replace('_', ' ')}</div></section>
+    <section className="welcome-panel"><div className="eyebrow">{game.character.city.toUpperCase()}, ZAMBIA · {new Date(game.year, game.month - 1, game.day).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase()}</div><h1>{game.character.name}<span>, age {game.character.age + Math.floor((game.year - 2027) + (game.month - 1) / 12)}</span></h1><p>Grade 12 is behind you. Your next chapter is still unwritten.</p><div className="money-line"><span>AVAILABLE CASH</span><strong>K{game.money.toLocaleString('en-US')}</strong></div><div className="sub-meta">{housingLabel} <span>•</span> {game.character.aspiration.replace('_', ' ')}</div></section>
     <section className="stats-panel"><div className="section-heading"><h2>Your condition</h2><span>LIVE STATUS</span></div><div className="stats-grid">{statRows.map(([label, value]) => <div className="stat" key={label as string}><div><span>{label}</span><b>{value as number}</b></div><div className="meter"><i style={{ width: `${value}%` }} /></div></div>)}</div></section>
     <section className="actions-panel"><div className="section-heading"><h2>What will you do today?</h2><span>{game.actionsToday}/2 ACTIONS</span></div><div className="action-grid">{actions.map((action) => <button key={action.id} className="action-card" disabled={game.actionsToday >= 2 || (action.id !== 'rest' && game.stats.energy < 8)} onClick={() => void doAction(action.id)}><span className="action-icon">{action.icon}</span><b>{action.title}</b><small>{action.detail}</small></button>)}</div><button className="next-day-button" onClick={() => void nextDay()}>END DAY & CONTINUE <span>→</span></button></section>
     <section className="journal-panel"><div className="section-heading"><h2>Life journal</h2><span>RECENT EVENTS</span></div>{game.events.slice(0, 6).map((event) => <article className="journal-entry" key={event.id}><div className="journal-date">DAY {event.day}</div><div><b>{event.title}</b><p>{event.description}</p><small>{event.impact}</small></div></article>)}</section>
