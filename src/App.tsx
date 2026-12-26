@@ -44,8 +44,6 @@ function Dashboard() {
   const age = game.character.age + Math.floor(game.ageWeeks/52)
   const totalMoney = game.finances.cash + game.finances.bank
   const latest = game.events[0]
-  const deborah = game.relationships.find(r=>r.name==='Deborah')
-  const bernard = game.relationships.find(r=>r.name.startsWith('Bernard'))
   const statRows = [['Health',game.stats.health],['Energy',game.stats.energy],['Mood',game.stats.mood],['Fitness',game.stats.fitness],['Stress',game.stats.stress],['Education',game.stats.education],['Music',game.stats.music],['Football',game.stats.football],['Acting',game.stats.acting],['Social',game.stats.social]] as const
   return <main className="game-shell">
     <header className="game-header"><div className="brand"><span className="brand-mark">LU</span><div><b>LIFE UNLIMITED</b><small>THE LONG GAME · ZAMBIA</small></div></div><span className="difficulty-tag">{game.character.difficulty.toUpperCase()}</span></header>
