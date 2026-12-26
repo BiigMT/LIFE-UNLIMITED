@@ -52,7 +52,7 @@ export function buyZambiaTicket(state:GameState, route:ZambiaRoute):GameState {
   const bankSpent=route.fare-cashSpent
   const next={...state,character:{...state.character,city:route.to},worldLocation:'Home',
     finances:{...state.finances,cash:state.finances.cash-cashSpent,bank:state.finances.bank-bankSpent,expensesThisWeek:state.finances.expensesThisWeek+route.fare},
-    travelHistory:[`\u001b${route.mode.toUpperCase()}\u001b ${route.from} → ${route.to} · K${route.fare.toLocaleString()}`,...(state.travelHistory||[])].slice(0,100),
+    travelHistory:[`${route.mode.toUpperCase()} ${route.from} → ${route.to} · K${route.fare.toLocaleString()}`,...(state.travelHistory||[])].slice(0,100),
     updatedAt:Date.now()}
   return next
 }
