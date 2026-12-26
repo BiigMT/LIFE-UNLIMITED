@@ -14,10 +14,21 @@ describe('weekly life simulation', () => {
     expect(game.weeklyChoices.length).toBeGreaterThan(20)
     expect(game.education.institution).toBe('Kabwe Institute of Technology')
     expect(game.relationships.some(r => r.name === 'Deborah' && r.relationshipStage !== 'Dating')).toBe(true)
-    expect(game.relationships.length).toBeGreaterThanOrEqual(15)
+    expect(game.relationships.length).toBeGreaterThanOrEqual(60)
+    expect(game.npcConnections?.length).toBeGreaterThan(10)
+    expect(game.relationships.some(person => person.ambition && person.schedule?.length)) .toBe(true)
     expect(game.relationships.some(r => r.relationshipStage === 'Dating')).toBe(false)
     expect(game.relationships.some(r => r.name.startsWith('Bernard'))).toBe(true)
     expect(game.careers.every(c => !c.active || c.field === 'engineering')).toBe(true)
+  })
+
+  it('runs weekly routines and independent NPC-to-NPC relationships', () => {
+    const game=createNewLife(setup)
+    const before=game.relationships.find(person=>person.ambition)!.memories.length
+    const next=advanceWeek(performWeeklyAction(game,'rest',()=>0.99),()=>0.3)
+    expect(next.relationships.length).toBeGreaterThanOrEqual(60)
+    expect(next.relationships.some(person=>person.currentActivity)).toBe(true)
+    expect(next.npcConnections?.length).toBeGreaterThan(10)
   })
 
   it('allows three meaningful decisions during one week', () => {
