@@ -83,6 +83,74 @@ function changeTrait(traits: PersonalityTraits, key: keyof PersonalityTraits, am
   traits[key] = clamp(traits[key] + amount)
 }
 
+
+function applyCrossSystemConsequences(state: GameState, action: LifeAction, random: () => number): string[] {
+  const notes: string[] = []
+  const deborah = state.relationships.find(person => person.name === 'Deborah')
+  const careerFocused = ['music_practice','music_record','music_release','music_network','music_deal','football_training','football_trial','football_match','acting_practice','acting_audition','acting_role','casual_work','business_manage'].includes(action)
+
+  // Education is a real commitment: choosing other priorities can mean missed classes.
+  if (state.education.status === 'studying' && action !== 'study') {
+    state.education.attendance = clamp(state.education.attendance - 1)
+    if (state.education.attendance < 60) {
+      state.education.gradeAverage = clamp(state.education.gradeAverage - 1)
+      state.education.examReadiness = clamp(state.education.examReadiness - 1)
+      notes.push('Missed study time is beginning to affect attendance and academic progress.')
+    }
+  } else if (action === 'study' && state.education.attendance >= 75) {
+    state.education.gradeAverage = clamp(state.education.gradeAverage + 1)
+    notes.push('Consistent attendance is helping your academic performance.')
+  }
+
+  // Career ambition competes with relationship time; stress makes communication harder.
+  if (deborah && action !== 'spend_time_deborah' && careerFocused && random() < 0.55) {
+    deborah.closeness = clamp(deborah.closeness - 1)
+    if (state.stats.stress >= 55) deborah.trust = clamp(deborah.trust - 1)
+    notes.push('Your busy schedule left less time for Deborah. She may notice repeated absence.')
+  }
+  if (deborah && action === 'spend_time_deborah' && state.stats.stress > 70) {
+    deborah.closeness = clamp(deborah.closeness - 1)
+    notes.push('High stress made it difficult to be fully present during the time together.')
+  }
+
+  // Each career draws on the same health, confidence, discipline and social capital.
+  if (action === 'music_practice' || action === 'music_record' || action === 'music_release') {
+    if (state.stats.stress > 70) state.stats.music = clamp(state.stats.music - 1)
+    if (state.personality.creativity >= 60 && state.stats.acting >= 10) state.stats.music = clamp(state.stats.music + 1)
+  }
+  if (action === 'acting_practice' || action === 'acting_audition') {
+    if (state.stats.education >= 45) state.stats.acting = clamp(state.stats.acting + 1)
+    if (state.stats.social < 20) state.personality.confidence = clamp(state.personality.confidence - 1)
+  }
+  if (action === 'football_training' || action === 'football_match') {
+    if (state.stats.health < 40 || state.stats.energy < 20) {
+      state.stats.fitness = clamp(state.stats.fitness - 2)
+      notes.push('Poor recovery and health are limiting your football development.')
+    }
+  }
+
+  if (action === 'rest' && state.footballCareer.fitnessStatus !== 'Fit') {
+    state.stats.health = clamp(state.stats.health + 5)
+    state.stats.fitness = clamp(state.stats.fitness + 2)
+    state.footballCareer.fitnessStatus = 'Fit'
+    notes.push('Rest helped you recover from your football injury.')
+  }
+
+  // Financial insecurity affects wellbeing and the ability to pursue opportunities.
+  const available = state.finances.cash + state.finances.bank
+  if (available < 100) {
+    state.stats.stress = clamp(state.stats.stress + 3)
+    state.stats.mood = clamp(state.stats.mood - 2)
+    notes.push('Low available money is increasing pressure and limiting your options.')
+  }
+  if (state.finances.debt > 0) state.stats.stress = clamp(state.stats.stress + Math.min(3, Math.ceil(state.finances.debt / 2500)))
+  if (state.stats.stress > 85) {
+    state.stats.energy = clamp(state.stats.energy - 2)
+    state.stats.mood = clamp(state.stats.mood - 2)
+  }
+  return notes
+}
+
 export function performWeeklyAction(state: GameState, action: LifeAction, random = Math.random, customText = ''): GameState {
   if (state.actionsThisWeek >= 1) return state
   const next = structuredClone(state)
@@ -136,7 +204,9 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
         const requiredTracks = releaseType === 'album' ? 8 : releaseType === 'mixtape' ? 5 : releaseType === 'EP' ? 3 : 1
         const includedDemos = next.musicIndustry.demos.splice(0, requiredTracks)
         const demo = releaseType === 'single' ? includedDemos[0] : `${releaseType} · ${next.year} Week ${next.week}`
-        const streams = Math.max(0, Math.round((20 + next.followers * (0.08 + random() * 0.2) + next.stats.music * 3) * Math.sqrt(requiredTracks)))
+        const promotionBudget = next.finances.cash >= 100 ? 1.12 : 0.9
+        const creativeReach = 1 + next.stats.acting / 500 + next.stats.social / 700 + next.personality.creativity / 900
+        const streams = Math.max(0, Math.round((20 + next.followers * (0.08 + random() * 0.2) + next.stats.music * 3) * Math.sqrt(requiredTracks) * promotionBudget * creativeReach))
         const release = { title: demo, type: releaseType as 'single' | 'EP' | 'mixtape' | 'album', week: next.week, year: next.year, streams, royaltyRate: next.musicIndustry.label === 'Independent' ? 0.0007 : 0.00035, totalRoyalties: 0 }
         next.musicIndustry.catalogue.unshift(release); next.musicIndustry.lastReleaseWeek = next.week
         const earned = Math.floor(streams * release.royaltyRate)
@@ -165,7 +235,7 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
       break
     }
     case 'football_trial': {
-      const chance = Math.min(0.55, 0.08 + next.stats.football / 180 + next.stats.fitness / 250)
+      const chance = Math.max(0.02, Math.min(0.62, 0.04 + next.stats.football / 210 + next.stats.fitness / 300 + next.stats.health / 900 + next.education.gradeAverage / 1200 + next.personality.discipline / 900 - next.stats.stress / 650 - (next.finances.cash + next.finances.bank < 80 ? 0.08 : 0)))
       const passed = random() < chance
       if (passed) {
         const club = ['Kabwe local side', 'Central Province development team', 'Community football club'][Math.floor(random() * 3)]
@@ -211,7 +281,7 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
     }
     case 'acting_audition': {
       next.actingCareer.auditions += 1
-      const success = random() < Math.min(0.38, 0.04 + next.stats.acting / 220 + next.personality.confidence / 300)
+      const success = random() < Math.max(0.02, Math.min(0.48, 0.025 + next.stats.acting / 250 + next.personality.confidence / 340 + next.stats.social / 900 + next.stats.education / 1200 - next.stats.stress / 700 - (next.finances.cash + next.finances.bank < 60 ? 0.04 : 0)))
       if (success) { const role = ['background performer', 'small speaking role', 'local advert role'][Math.floor(random() * 3)]; next.actingCareer.credits.push(role); next.actingCareer.roles += 1; next.actingCareer.currentProduction = role }
       event = addEvent(next, 'Acting', success ? 'A small acting role secured' : 'Audition rejection', success ? `You were offered a ${next.actingCareer.currentProduction}. The pay and exposure are modest, but it becomes your first credit.` : 'The casting team chose someone else. Rejection is normal, and feedback may be limited.', success ? 'First screen credit added.' : 'No role or payment.')
       break
@@ -306,7 +376,7 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
         event = addEvent(next, 'Relationships', 'A quiet week', 'You are not currently in a relationship. You chose to focus on your own routine this week.', 'No romantic relationship change.')
       } else {
         next.stats.energy = clamp(next.stats.energy - 5)
-        const conversation = random() > 0.25
+        const conversation = random() > Math.min(0.7, 0.25 + next.stats.stress / 250 + (next.finances.cash + next.finances.bank < 60 ? 0.1 : 0))
         deborah.closeness = clamp(deborah.closeness + (conversation ? 2 : -1))
         deborah.trust = clamp(deborah.trust + (conversation ? 1 : 0))
         event = addEvent(next, 'Relationships', conversation ? 'Time together' : 'A slightly distant conversation', conversation ? 'You made time to talk and listen. It was not a perfect week, but showing up matters.' : 'You tried to connect, but the conversation felt distracted. One week does not define a relationship.', conversation ? 'Deborah closeness +2. Trust +1.' : 'Closeness -1. More communication may be needed.')
@@ -345,6 +415,8 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
       break
     }
   }
+  const crossEffects = applyCrossSystemConsequences(next, action, random)
+  if (crossEffects.length) next.events.unshift(addEvent(next, 'Life consequences', 'Different parts of life are colliding', crossEffects.join(' '), 'These effects carry into future weeks.'))
   if (action === 'spend_time_deborah') {
     const deborah = next.relationships.find(r => r.name === 'Deborah')
     if (deborah) { deborah.memories.unshift(`Week ${next.week}: you made time for her.`); next.npcMemoryLog.unshift(`Deborah remembers the conversation in week ${next.week}.`) }
@@ -363,9 +435,37 @@ export function advanceWeek(state: GameState, random = Math.random): GameState {
   next.stats.energy = clamp(next.stats.energy + 13)
   next.stats.mood = clamp(next.stats.mood + 1)
   next.stats.stress = clamp(next.stats.stress - 2)
-  for (const vehicle of next.vehicles) { if (vehicle.owned) { const cost = vehicle.weeklyRunningCost; const paid = Math.min(next.finances.cash, cost); next.finances.cash -= paid; next.finances.debt += cost - paid } }
+  const previousFocus = state.events[0]?.category || ''
+  // Ongoing commitments and career progression happen even when the player chooses another focus.
+  if (next.footballCareer.contractWeeks > 0) {
+    next.footballCareer.contractWeeks -= 1
+    if (next.footballCareer.contractWeeks === 0) { next.footballCareer.wage = 0; next.events.unshift(addEvent(next, 'Football', 'Club agreement expired', 'Your short-term club arrangement has ended. You must earn another agreement to remain attached.', 'Contract expired; match wages stopped.')) }
+  }
+  if (next.footballCareer.fitnessStatus !== 'Fit' && previousFocus !== 'Football') {
+    next.stats.health = clamp(next.stats.health + 2)
+    if (next.stats.health >= 65) next.footballCareer.fitnessStatus = 'Fit'
+  }
+  if (next.finances.debt > 0) {
+    const interest = Math.max(1, Math.floor(next.finances.debt * 0.01))
+    next.finances.debt += interest
+    next.stats.stress = clamp(next.stats.stress + 1)
+    next.events.unshift(addEvent(next, 'Money', 'Debt carries a cost', `Outstanding debt increased by K${interest} through a simple weekly interest charge.`, `Debt +K${interest}.`))
+  }
+  for (const vehicle of next.vehicles) { if (vehicle.owned) { const cost = vehicle.weeklyRunningCost; const paid = Math.min(next.finances.cash, cost); next.finances.cash -= paid; next.finances.debt += cost - paid; next.finances.expensesThisWeek += cost } }
   for (const property of next.properties) { if (property.owned && property.weeklyRent > 0) { next.finances.cash += property.weeklyRent; next.finances.incomeThisWeek += property.weeklyRent } }
-  for (const release of next.musicIndustry.catalogue) { const royalties = Math.floor(release.streams * (0.0001 + random() * 0.0008)); release.totalRoyalties += royalties; next.finances.cash += royalties; next.finances.incomeThisWeek += royalties }
+  for (const release of next.musicIndustry.catalogue) {
+    const audienceMomentum = 1 + next.followers / 100000 + next.stats.music / 2500
+    release.streams = Math.max(0, Math.round(release.streams * (0.94 + random() * 0.035) * audienceMomentum))
+    const labelShare = next.musicIndustry.label === 'Independent' ? 1 : 0.5
+    const royalties = Math.floor(release.streams * (0.0001 + random() * 0.0008) * labelShare)
+    release.totalRoyalties += royalties; next.finances.cash += royalties; next.finances.incomeThisWeek += royalties
+  }
+  for (const business of next.businesses) if (business.owned && previousFocus !== 'Business') {
+    const sales = Math.round(business.weeklyRevenue * (0.85 + random() * 0.3) + next.stats.social * 0.2)
+    const net = sales - business.weeklyCosts
+    next.finances.cash += net; next.finances.incomeThisWeek += Math.max(0, net); next.finances.expensesThisWeek += business.weeklyCosts
+    business.weeklyRevenue = sales
+  }
   const age = next.character.age + Math.floor(next.ageWeeks / 52)
   const rent = next.character.housing === 'family_home' ? 0 : next.character.housing === 'shared_room' ? 160 : 300
   const living = next.character.difficulty === 'hardcore' ? 1.15 : 1
