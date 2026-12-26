@@ -49,6 +49,7 @@ export interface Business { name: string; type: string; weeklyRevenue: number; w
 export interface PropertyAsset { name: string; type: string; value: number; weeklyRent: number; owned: boolean }
 export interface VehicleAsset { name: string; value: number; weeklyRunningCost: number; owned: boolean }
 export interface SocialPost { text: string; week: number; year: number; likes: number; comments: number; followersGained: number }
+export interface LifeScenario { id: string; title: string; description: string; source: string; choices: { id: string; label: string; detail: string }[] }
 export interface LifeEvent {
   id: string; week: number; year: number; category: string; title: string; description: string; impact: string
 }
@@ -57,7 +58,7 @@ export interface GameState {
   id: string; character: CharacterSetup; stats: LifeStats; personality: PersonalityTraits; finances: FinanceState
   relationships: Relationship[]; education: EducationState; careers: CareerTrack[]; followers: number
   week: number; year: number; ageWeeks: number; actionsThisWeek: number; weeklyChoices: WeeklyChoice[]
-  events: LifeEvent[]; achievements: string[]; createdAt: number; updatedAt: number
+  events: LifeEvent[]; pendingScenario: LifeScenario | null; achievements: string[]; createdAt: number; updatedAt: number
   musicIndustry: MusicState; footballCareer: FootballState; actingCareer: ActingState
   businesses: Business[]; properties: PropertyAsset[]; vehicles: VehicleAsset[]
   travelHistory: string[]; socialPosts: SocialPost[]; npcMemoryLog: string[]
