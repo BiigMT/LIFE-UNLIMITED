@@ -132,9 +132,12 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
       if (next.musicIndustry.demos.length === 0) {
         event = addEvent(next, 'Music', 'Nothing ready to release', 'You do not have a recorded demo in your catalogue yet. A release needs a finished recording.', 'No release or royalties.')
       } else {
-        const demo = next.musicIndustry.demos.shift()!
-        const streams = Math.max(0, Math.round(20 + next.followers * (0.08 + random() * 0.2) + next.stats.music * 3))
-        const release = { title: demo, type: 'single' as const, week: next.week, year: next.year, streams, royaltyRate: 0.0007, totalRoyalties: 0 }
+        const releaseType = next.musicIndustry.demos.length >= 7 ? 'album' : next.musicIndustry.demos.length >= 4 ? 'mixtape' : next.musicIndustry.demos.length >= 2 ? 'EP' : 'single'
+        const requiredTracks = releaseType === 'album' ? 8 : releaseType === 'mixtape' ? 5 : releaseType === 'EP' ? 3 : 1
+        const includedDemos = next.musicIndustry.demos.splice(0, requiredTracks)
+        const demo = releaseType === 'single' ? includedDemos[0] : `${releaseType} · ${next.year} Week ${next.week}`
+        const streams = Math.max(0, Math.round((20 + next.followers * (0.08 + random() * 0.2) + next.stats.music * 3) * Math.sqrt(requiredTracks)))
+        const release = { title: demo, type: releaseType as 'single' | 'EP' | 'mixtape' | 'album', week: next.week, year: next.year, streams, royaltyRate: next.musicIndustry.label === 'Independent' ? 0.0007 : 0.00035, totalRoyalties: 0 }
         next.musicIndustry.catalogue.unshift(release); next.musicIndustry.lastReleaseWeek = next.week
         const earned = Math.floor(streams * release.royaltyRate)
         release.totalRoyalties += earned; next.finances.cash += earned; next.finances.incomeThisWeek += earned
@@ -176,6 +179,7 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
       if (!next.footballCareer.club) event = addEvent(next, 'Football', 'No team fixture available', 'You are not registered with a team yet. Find a local side or earn a trial before expecting organised matches.', 'No match played.')
       else {
         next.footballCareer.matches += 1
+        if (next.footballCareer.wage > 0) { next.finances.cash += next.footballCareer.wage; next.finances.incomeThisWeek += next.footballCareer.wage }
         const score = next.stats.football + next.stats.fitness + random() * 30
         const goals = score > 125 && random() < 0.35 ? 1 : 0
         const assists = score > 115 && random() < 0.25 ? 1 : 0
