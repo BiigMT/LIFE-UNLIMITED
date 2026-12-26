@@ -61,7 +61,7 @@ export interface GameState {
   events: LifeEvent[]; pendingScenario: LifeScenario | null; achievements: string[]; createdAt: number; updatedAt: number
   musicIndustry: MusicState; footballCareer: FootballState; actingCareer: ActingState
   businesses: Business[]; properties: PropertyAsset[]; vehicles: VehicleAsset[]
-  travelHistory: string[]; socialPosts: SocialPost[]; npcMemoryLog: string[]
+  travelHistory: string[]; socialPosts: SocialPost[]; npcMemoryLog: string[]; phoneMessages: PhoneMessage[]; phoneCalls: PhoneCall[]; worldSocialPosts: WorldSocialPost[]
 }
 export type LifeAction =
   | 'study' | 'music_practice' | 'music_record' | 'music_release' | 'music_network' | 'music_deal'
@@ -70,3 +70,7 @@ export type LifeAction =
   | 'casual_work' | 'spend_time_deborah' | 'meet_people' | 'rest' | 'family_time'
   | 'business_start' | 'business_manage' | 'property_invest' | 'vehicle_buy' | 'financial_invest'
   | 'travel' | 'social_post' | 'custom'
+
+export interface PhoneMessage { id: string; from: string; to: string; text: string; week: number; year: number; incoming: boolean; topic: string }
+export interface PhoneCall { id: string; contact: string; reason: string; week: number; year: number; incoming: boolean; active: boolean; transcript: { speaker: string; text: string }[] }
+export interface WorldSocialPost { id: string; author: string; handle: string; platform: string; text: string; week: number; year: number; likes: number; comments: number; topic: string }
