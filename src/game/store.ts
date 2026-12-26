@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { CharacterSetup, GameState, LifeAction } from './types'
-import { advanceYear, createNewLife, performWeeklyAction, resolveLifeScenario } from './engine'
+import { advanceWeek, createNewLife, performWeeklyAction, resolveLifeScenario } from './engine'
 import { deleteLife, loadLives, saveLife } from './database'
 
 interface GameStore {
@@ -36,7 +36,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   nextWeek: async () => {
     const current = get().game
     if (!current || current.actionsThisWeek < 1 || current.pendingScenario) return
-    const game = advanceYear(current)
+    const game = advanceWeek(current)
     set({ game })
     await saveLife(game)
     await get().refreshSaves()
