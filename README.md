@@ -7,14 +7,14 @@ An offline-first, Zambia-rooted life simulation RPG. One turn equals one week. T
 - React + TypeScript + Vite mobile-first application.
 - Capacitor Android packaging; APK workflow builds a debug APK through GitHub Actions.
 - Local save slots using Dexie / IndexedDB.
-- Weekly turn system: one main decision per week, followed by an explicit end-week action.
+- Weekly turn system: up to three decisions per week, available across dedicated Life, Education, People, Music, Football, Acting and Money pages, followed by an explicit Next Week action.
 - Character profile with EET studies at Kabwe Institute of Technology, independent music identity, Deborah relationship and Bernard / Young Latel friendship.
 - Education progress: attendance, grade average, assignments, exam readiness and study stress.
 - Personality traits tracked behind the scenes and influenced by decisions.
 - Relationships with closeness and trust values.
 - Finances: cash, bank, weekly income, expenses, debt, savings, investments and assets.
 - Early music, football, acting, casual work, social, family and well-being actions.
-- Random weekly events, setbacks and small opportunities.
+- Random weekly events, branching scenario decisions, setbacks and small opportunities.
 - Age progresses in weeks; year and age milestones are tracked.
 - The player's career is not selected at character creation.
 
