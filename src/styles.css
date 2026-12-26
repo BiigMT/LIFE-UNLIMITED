@@ -115,3 +115,25 @@
 .scenario-options button b{font-size:12px}
 .scenario-options button small{font-size:10px;color:#c2c2b3;line-height:1.5;margin-top:4px}
 .scenario-options button span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:22px;color:#e8c77d}
+
+/* Dedicated weekly gameplay pages */
+.life-tabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0}
+.life-tabs::-webkit-scrollbar{display:none}
+.life-tab{flex:0 0 auto;min-width:66px;padding:9px 10px}
+.life-tab span{font-size:16px}
+.subpage-actions{margin:14px 0;padding:15px;background:#17252d;border:1px solid var(--line);border-radius:15px}
+.subpage-action-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:13px}
+.subpage-action-heading h3{font:700 16px 'Space Grotesk';margin:0 0 5px}
+.subpage-action-heading p{font-size:11px;color:#9fb0b4;line-height:1.5;margin:0}
+.subpage-action-heading>span{flex:none;background:#203b40;color:var(--cyan);font-weight:900;border-radius:9px;padding:8px 10px}
+.week-limit-note{font-size:11px;color:#f4c879;line-height:1.5;margin:12px 0 0}
+.next-week-dock{position:sticky;bottom:8px;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;margin:15px 0 8px;border:1px solid #426c6c;border-radius:13px;background:rgba(17,34,39,.97);box-shadow:0 8px 30px #0008;backdrop-filter:blur(12px)}
+.next-week-dock b,.next-week-dock small{display:block}
+.next-week-dock b{font-size:11px;color:#eafafa;letter-spacing:.7px}
+.next-week-dock small{font-size:9px;color:#9eb1b4;margin-top:4px}
+.next-week-dock button{flex:none;border:0;border-radius:9px;background:var(--cyan);color:#102128;padding:12px 14px;font-size:11px;font-weight:900;letter-spacing:.6px}
+.next-week-dock button:disabled{opacity:.35;cursor:not-allowed}
+.next-week-dock button span{margin-left:6px;font-size:15px}
+.life-stats{margin:14px 0}
+.scenario-card{margin-top:14px}
+@media(max-width:420px){.bitlife-shell{padding-left:12px;padding-right:12px}.life-tab{min-width:62px;font-size:10px;padding:8px}.next-week-dock{bottom:5px}.next-week-dock button{padding:11px 10px;font-size:10px}}
