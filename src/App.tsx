@@ -4,6 +4,7 @@ import type { CharacterSetup, Difficulty, Housing } from './game/types'
 import { WORLD_TICK_REAL_MS } from './game/world'
 import { WORLD_ACTIVITIES, WORLD_MISSIONS, WORLD_PLACES } from './game/prototypeSystems'
 import WorldMap2D from './game/WorldMap2D'
+import ZambiaTravel from './game/ZambiaTravel'
 
 const cities = ['Kabwe', 'Lusaka', 'Kitwe', 'Ndola', 'Livingstone', 'Chipata', 'Solwezi', 'Mansa', 'Kasama', 'Chingola']
 
@@ -41,7 +42,7 @@ function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => voi
 }
 
 function Dashboard() {
-  const { game, doAction, nextWeek, resolveScenario, sendMessage, callContact, finishCall, advanceWorld, travelToWorldPlace, startWorldActivity, interactWithWorldNpc } = useGameStore()
+  const { game, doAction, nextWeek, resolveScenario, sendMessage, callContact, finishCall, advanceWorld, travelToWorldPlace, startWorldActivity, interactWithWorldNpc, buyZambiaTicket } = useGameStore()
   const [custom, setCustom] = useState('')
   const [tab, setTab] = useState<'life'|'world'|'education'|'people'|'music'|'football'|'acting'|'money'|'social'>('life')
   const [socialApp, setSocialApp] = useState<'home'|'instagram'|'x'|'tiktok'|'youtube'|'facebook'|'spotify'>('home')
@@ -114,6 +115,7 @@ function Dashboard() {
       {game.worldActivity&&<div className="career-bitlife-card"><b>⏳ {game.worldActivity.name} in progress</b><p>{game.worldActivity.remainingMinutes} in-game minutes remaining. {game.worldActivity.description}</p></div>}
       </section>
       <section className="world-map-section"><div className="feed-heading"><h2>Explore the city</h2><span>2D OPEN WORLD</span></div><WorldMap2D selectedPlace={game.worldLocation||'Home'} onEnterPlace={(place)=>{if(place!==(game.worldLocation||'Home')&&!game.worldTravel&&!game.worldActivity)void travelToWorldPlace(place)}}/></section>
+      <ZambiaTravel game={game} onBuy={(route)=>void buyZambiaTicket(route)}/>
       <section className="world-locations"><h3>Places in {game.character.city}</h3>{WORLD_PLACES.map(place=><button type="button" className={(game.worldLocation||'Home')===place.name?'world-location selected':'world-location'} key={place.name} disabled={!!game.worldTravel||!!game.worldActivity||(game.worldLocation||'Home')===place.name} onClick={()=>void travelToWorldPlace(place.name)}><span>📍</span><div><b>{place.name}</b><small>{place.description} · Opens {String(place.open).padStart(2,'0')}:00–{String(place.close).padStart(2,'0')}:00</small></div><strong>{(game.worldLocation||'Home')===place.name?'HERE':'›'}</strong></button>)}</section>
       <section className="world-locations"><h3>Activities here</h3><p className="muted-copy">Activities take in-game time. You must be at the correct location, have enough money and be free.</p>{WORLD_ACTIVITIES.filter(activity=>activity.place===(game.worldLocation||'Home')).map(activity=><button type="button" className="world-location" key={activity.id} disabled={!!game.worldTravel||!!game.worldActivity||!!game.pendingScenario||(game.finances.cash+game.finances.bank)<activity.cost} onClick={()=>void startWorldActivity(activity.id)}><span>▶</span><div><b>{activity.name} {activity.cost>0?'· K'+activity.cost:''}</b><small>{activity.description} · {activity.minutes} minutes</small></div><strong>›</strong></button>)}</section>
       <section className="world-locations"><h3>Local opportunities</h3>{WORLD_MISSIONS.map(mission=><article className="career-bitlife-card" key={mission.id}><b>{mission.title}</b><p>{mission.description}</p><small>{mission.place} · {mission.from}:00–{mission.to}:00 · Reward K{mission.reward} · Skill needed {mission.need}</small></article>)}</section>
