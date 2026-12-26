@@ -62,7 +62,9 @@ export function startWorldActivity(state:GameState,activityId:string):GameState 
   if((state.finances.cash+state.finances.bank)<activity.cost)return state
   const total=state.finances.cash+state.finances.bank
   if(total<activity.cost)return state
-  return {...state,finances:{...state.finances,cash:state.finances.cash-activity.cost},worldActivity:{...activity,remainingMinutes:activity.minutes},updatedAt:Date.now()}
+  const cashSpent=Math.min(state.finances.cash,activity.cost)
+  const bankSpent=activity.cost-cashSpent
+  return {...state,finances:{...state.finances,cash:state.finances.cash-cashSpent,bank:state.finances.bank-bankSpent,expensesThisWeek:state.finances.expensesThisWeek+activity.cost},worldActivity:{...activity,remainingMinutes:activity.minutes},updatedAt:Date.now()}
 }
 export function interactWithNpc(state:GameState,personId:string,kind:'talk'|'invite'|'greet'):GameState {
   const person=state.relationships.find(p=>p.id===personId)
@@ -77,12 +79,9 @@ export function interactWithNpc(state:GameState,personId:string,kind:'talk'|'inv
 export function advanceWorldSystems(state:GameState,minutes:number):GameState {
   let next={...state}
   let remaining=Math.max(0,minutes)
-  const time=next.worldTimeMinutes??480
-  const total=time+remaining
-  const days=Math.floor(total/1440)
-  next.worldTimeMinutes=total%1440
-  next.worldDay=(next.worldDay??1)+days
-  const hour=Math.floor(next.worldTimeMinutes/60)
+  const time=state.worldTimeMinutes??480
+  const days=Math.floor((time+remaining)/1440)
+  const hour=Math.floor((next.worldTimeMinutes??time)/60)
   next.relationships=next.relationships.map(person=>({...person,location:npcLocation(person,hour),currentActivity:hour<6?'Sleeping':hour<8?'Getting ready':hour<13?'Working, studying or pursuing a goal':hour<14?'Taking a lunch break':hour<17?'Finishing work or classes':hour<20?'Handling errands or training':hour<23?'Socialising or relaxing':'Settling down for the night'}))
   if(next.worldTravel){
     const left=next.worldTravel.remainingMinutes-remaining
