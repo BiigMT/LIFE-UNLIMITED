@@ -9,7 +9,7 @@ const database = new Dexie('LifeUnlimitedDB') as Dexie & {
 database.version(1).stores({ saves: 'id, updatedAt' })
 
 function migrateLegacySave(row: Record<string, unknown>): GameState {
-  if (row.finances && row.weeklyChoices && row.personality) return row as unknown as GameState
+  if (row.musicIndustry && row.footballCareer && row.actingCareer && row.businesses && row.socialPosts) return row as unknown as GameState
   const oldCharacter = (row.character ?? {}) as Record<string, unknown>
   const setup: CharacterSetup = {
     name: String(oldCharacter.name ?? 'Saved life'),
@@ -27,9 +27,17 @@ function migrateLegacySave(row: Record<string, unknown>): GameState {
   migrated.stats = { ...migrated.stats, ...(row.stats as Partial<GameState['stats']> ?? {}) }
   migrated.year = Number(row.year ?? 2027)
   migrated.week = Math.max(1, Math.ceil(Number(row.day ?? 1) / 7))
-  migrated.events = Array.isArray(row.events) ? migrated.events : migrated.events
-  migrated.updatedAt = Number(row.updatedAt ?? Date.now())
-  return migrated
+  const saved = row as unknown as Partial<GameState>
+  const result: GameState = { ...migrated, ...saved,
+    musicIndustry: saved.musicIndustry ?? migrated.musicIndustry,
+    footballCareer: saved.footballCareer ?? migrated.footballCareer,
+    actingCareer: saved.actingCareer ?? migrated.actingCareer,
+    businesses: saved.businesses ?? [], properties: saved.properties ?? [], vehicles: saved.vehicles ?? [],
+    travelHistory: saved.travelHistory ?? [], socialPosts: saved.socialPosts ?? [], npcMemoryLog: saved.npcMemoryLog ?? [],
+    relationships: (saved.relationships ?? migrated.relationships).map(person => ({ ...person, memories: person.memories ?? [] })),
+  }
+  result.updatedAt = Number(row.updatedAt ?? Date.now())
+  return result
 }
 
 export async function saveLife(state: GameState): Promise<void> {
