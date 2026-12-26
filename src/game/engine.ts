@@ -26,7 +26,7 @@ const choices: WeeklyChoice[] = [
   { id: 'business_start', title: '🏪 Explore a small business', description: 'Research or start a modest venture if you can afford it.', category: 'Business' },
   { id: 'business_manage', title: '📊 Manage your business', description: 'Run an existing venture and handle its costs.', category: 'Business' },
   { id: 'property_invest', title: '🏠 Explore property', description: 'Consider a property investment only if your finances allow it.', category: 'Assets' },
-  { id: 'vehicle_buy', title: '🚗 Buy or maintain a vehicle', description: 'Consider transport costs, purchase price and upkeep.', category: 'Assets' },
+  { id: 'vehicle_buy', title: '🚗 Buy or maintain a vehicle', description: 'Consider transport costs, purchase price and upkeep.', category: 'Assets' },\n  { id: 'financial_invest', title: '📈 Invest some money', description: 'Put spare funds into a risky investment. You can lose money.', category: 'Finance' },
   { id: 'travel', title: '🚌 Travel somewhere', description: 'Take a trip, meet people or explore another city.', category: 'Travel' },
   { id: 'social_post', title: '📱 Post on social media', description: 'Share your work or life update. Reactions are unpredictable.', category: 'Social' },
 ]
@@ -38,7 +38,7 @@ function choicesForWeek(week: number): WeeklyChoice[] {
     ['football_training', 'music_release', 'business_start', 'family_time', 'social_post'],
     ['study', 'football_match', 'acting_practice', 'travel', 'casual_work'],
     ['music_network', 'acting_role', 'business_manage', 'property_invest', 'rest'],
-    ['football_contract', 'football_transfer', 'music_deal', 'vehicle_buy', 'social_post'],
+    ['football_contract', 'football_transfer', 'music_deal', 'financial_invest', 'vehicle_buy'],
   ]
   const selected = rotations[(week - 1) % rotations.length]
   return choices.filter(choice => selected.includes(choice.id))
@@ -240,6 +240,18 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
       else {const fromCash=Math.min(next.finances.cash,cost);next.finances.cash-=fromCash;next.finances.bank-=cost-fromCash;next.vehicles.push({name:'Used compact car',value:cost,weeklyRunningCost:180,owned:true});next.finances.assets.push('Used compact car');event=addEvent(next,'Transport','A used vehicle purchased','You bought a used car. Running costs will be charged each week.','Purchase cost K18,000.') }
       break
     }
+    case 'financial_invest': {
+      const amount = Math.min(1000, next.finances.cash + next.finances.bank)
+      if (amount < 100) event = addEvent(next, 'Finance', 'Not enough spare capital', 'You need at least K100 available before making even a small speculative investment. Do not invest money needed for food or rent.', 'No investment made.')
+      else {
+        const fromCash = Math.min(next.finances.cash, amount); next.finances.cash -= fromCash; next.finances.bank -= amount - fromCash
+        next.finances.investments += amount
+        const result = random() < 0.48 ? -Math.round(amount * (0.05 + random() * 0.3)) : Math.round(amount * (0.02 + random() * 0.18))
+        next.finances.investments = Math.max(0, next.finances.investments + result)
+        event = addEvent(next, 'Finance', result >= 0 ? 'Investment value increased' : 'Investment loss', result >= 0 ? 'Your small investment gained value this week, but returns are uncertain and can reverse.' : 'Your investment fell in value. You have not lost everything, but the risk is real.', `Invested K${amount}; portfolio change ${result >= 0 ? '+' : ''}K${result}.`)
+      }
+      break
+    }
     case 'travel': {
       const destinations=['Lusaka','Ndola','Kitwe','Livingstone','Chipata']
       const destination=destinations[Math.floor(random()*destinations.length)]
@@ -371,6 +383,17 @@ export function advanceWeek(state: GameState, random = Math.random): GameState {
     const result = random() > 0.35
     next.education.gradeAverage = clamp(next.education.gradeAverage + (result ? 2 : -3))
     next.events.unshift(addEvent(next, 'Education', result ? 'A lecturer gives useful feedback' : 'An academic warning', result ? 'A lecturer noticed your effort and gave you advice on improving your work.' : 'A missed deadline or weak assessment has affected your academic standing. You need to respond before it gets worse.', result ? 'Grade average +2.' : 'Grade average -3.'))
+  }
+  if (random() < 0.045) {
+    const moments = [
+      ['A family birthday gathering', 'A relative celebrated a birthday. You were invited to join, and the gathering brought people together for a while.', 'Family connection opportunity.'],
+      ['Good news from the family', 'A family member shared a positive personal milestone. It gave everyone something to celebrate.', 'A family milestone was recorded.'],
+      ['A family disagreement', 'Two relatives disagreed about a personal matter. You were caught between people you care about.', 'Family tension may need patience.'],
+      ['A neighbour wedding invitation', 'Someone in your wider circle invited you to a wedding. Attending could strengthen connections but may cost transport and a gift.', 'Social milestone; attendance is your choice.'],
+    ]
+    const moment = moments[Math.floor(random() * moments.length)]
+    next.events.unshift(addEvent(next, 'Family & community', moment[0], moment[1], moment[2]))
+    next.npcMemoryLog.unshift(`Week ${next.week}: people in your family and community shared a milestone or difficult moment.`)
   }
   if (random() < 0.10) {
     const events = [
