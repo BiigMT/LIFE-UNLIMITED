@@ -38,11 +38,15 @@ function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => voi
 }
 
 function Dashboard() {
-  const { game, doAction, nextWeek, resolveScenario } = useGameStore()
+  const { game, doAction, nextWeek, resolveScenario, sendMessage, callContact, finishCall } = useGameStore()
   const [custom, setCustom] = useState('')
   const [tab, setTab] = useState<'life'|'education'|'people'|'music'|'football'|'acting'|'money'|'social'>('life')
   const [socialApp, setSocialApp] = useState<'home'|'instagram'|'x'|'tiktok'|'youtube'|'facebook'|'spotify'>('home')
   const [socialDraft, setSocialDraft] = useState('')
+  const [phoneView,setPhoneView]=useState<'apps'|'messages'|'call'>('apps')
+  const [activeContact,setActiveContact]=useState('Deborah')
+  const [messageTopic,setMessageTopic]=useState('How are you?')
+  const [messageDraft,setMessageDraft]=useState('')
   if (!game) return null
   const age = game.character.age + Math.floor(game.ageWeeks / 52)
   const cash = game.finances.cash + game.finances.bank
@@ -62,7 +66,7 @@ function Dashboard() {
     {id:'football',label:'Football',icon:'⚽'},
     {id:'acting',label:'Acting',icon:'🎬'},
     {id:'money',label:'Money',icon:'💰'},
-    {id:'social',label:'Social',icon:'📱'},
+    {id:'social',label:'Phone',icon:'📱'},
   ] as const
   const renderActions = (categories: string[], heading: string, intro: string) => {
     const available = game.weeklyChoices.filter(choice => categories.includes(choice.category))
@@ -140,21 +144,30 @@ function Dashboard() {
       {renderActions(['Work','Business','Assets','Finance','Travel'], 'Make a financial or business move', 'Find income, build something, invest or spend on your lifestyle.')}
     </div>}
 
-    {tab==='social'&&<div className="tab-content social-page">
-      <section className="tab-intro"><span className="small-kicker">YOUR DIGITAL LIFE</span><h2>Social world</h2><p>Check your public image, see what people are talking about, follow your music journey and share updates. The world keeps posting even when you are offline.</p></section>
-      <section className="social-profile-strip"><div className="social-profile-avatar">{(game.character.stageName||game.character.name).charAt(0).toUpperCase()}</div><div><b>{game.character.stageName||game.character.name}</b><small>@{(game.character.stageName||game.character.name).toLowerCase().replace(/[^a-z0-9]/g,'')}</small><span>{game.followers.toLocaleString()} total audience · {game.socialPosts.length} posts</span></div></section>
-      <div className="social-app-grid">
-        {[['instagram','◎','Instagram','#e65c9c'],['x','𝕏','X / Twitter','#e7edf1'],['tiktok','♪','TikTok','#53e5db'],['youtube','▶','YouTube','#ff5555'],['facebook','f','Facebook','#5798ff'],['spotify','≋','Spotify','#25d879']].map(([id,icon,name,color])=><button type="button" key={id} className={socialApp===id?'social-app selected':'social-app'} onClick={()=>setSocialApp(id as typeof socialApp)}><span style={{color}}>{icon}</span><b>{name}</b></button>)}
-      </div>
-      <section className="social-network-panel">
-        <div className="social-network-head"><div><span className="small-kicker">{socialApp==='home'?'YOUR SOCIAL FEED':socialApp.toUpperCase()}</span><h3>{socialApp==='home'?'What is happening?':socialApp==='x'?'Latest posts':socialApp==='spotify'?'Music & listening':'Your feed'}</h3></div><button type="button" onClick={()=>setSocialApp('home')}>HOME</button></div>
-        {socialApp==='home'&&<div className="social-network-stats"><div><b>{game.followers.toLocaleString()}</b><small>Combined followers</small></div><div><b>{game.musicIndustry.catalogue.reduce((sum,item)=>sum+item.streams,0).toLocaleString()}</b><small>Music streams</small></div><div><b>{game.socialPosts.reduce((sum,item)=>sum+item.likes,0).toLocaleString()}</b><small>Total likes</small></div></div>}
-        {socialApp==='spotify'&&<article className="social-feed-post"><div className="social-post-author">♫ SOUNDIFY <small>Music profile</small></div><b>Your artist catalogue</b><p>{game.musicIndustry.catalogue.length?game.musicIndustry.catalogue.map(track=>track.title+' · '+track.streams.toLocaleString()+' streams').join(' / '):'You have not released music yet. Record and release tracks to build your catalogue.'}</p></article>}
-        {game.socialPosts.filter(post=>socialApp==='home'||socialApp==='instagram'||socialApp==='x'||socialApp==='tiktok'||socialApp==='youtube'||socialApp==='facebook').map((post,i)=><article className="social-feed-post own-post" key={i}><div className="social-post-author"><span className="mini-avatar">{(game.character.stageName||game.character.name).charAt(0)}</span><div><b>{game.character.stageName||game.character.name}</b><small>@{socialApp==='x'?'': '· '}Week {post.week}, {post.year}</small></div><span className="own-tag">YOU</span></div><p>{post.text}</p><div className="social-post-reactions"><span>♡ {post.likes.toLocaleString()}</span><span>▢ {post.comments.toLocaleString()} comments</span><span>↗ {post.followersGained} new</span></div></article>)}
-        {socialApp!=='spotify'&&<><div className="social-section-label">AROUND YOU</div>
-        {game.events.slice(0,5).map((event,i)=><article className="social-feed-post world-post" key={event.id}><div className="social-post-author"><span className="mini-avatar world-avatar">{event.category.charAt(0)}</span><div><b>{i===0?'Kabwe Updates':event.category==='Music'?'Zed Music Watch':event.category==='Football'?'Local Football Hub':'Your community'}</b><small>Community update · {event.week}/{event.year}</small></div></div><b>{event.title}</b><p>{event.description}</p><div className="social-post-reactions"><span>♡ {12+i*17}</span><span>◯ {2+i*3} comments</span><span>↗ Share</span></div></article>)}</>}
-        {socialApp!=='spotify'&&<div className="social-compose"><label>Share something with your audience</label><textarea className="text-input" rows={3} value={socialDraft} onChange={e=>setSocialDraft(e.target.value)} placeholder="What's happening in your life? A new song, a thought, a moment..."/><button type="button" className="primary-button" disabled={!socialDraft.trim()||game.actionsThisWeek>=3||!!game.pendingScenario} onClick={()=>{void doAction('social_post',socialDraft);setSocialDraft('')}}>PUBLISH POST <span>↗</span></button><small>Publishing uses one of your three weekly activity slots. Reactions are simulated and not guaranteed.</small></div>}
-      </section>
+    {tab==='social'&&<div className="tab-content social-page phone-shell">
+      <section className="phone-status"><span>● {game.character.city} · Week {game.week}, {game.year}</span><span>▮▮▮  Wi-Fi  ▰</span></section>
+      <section className="phone-heading"><div><small>YOUR DEVICE</small><h2>{phoneView==='messages'?'Messages':phoneView==='call'?'Phone call':'Your phone'}</h2></div><span className="phone-clock">09:41</span></section>
+      {phoneView==='apps'&&<>
+        <div className="phone-profile-widget"><div><small>YOUR PUBLIC LIFE</small><b>{game.character.stageName||game.character.name}</b><span>{game.followers.toLocaleString()} people follow your journey</span></div><div className="phone-avatar">{(game.character.stageName||game.character.name).charAt(0)}</div></div>
+        <div className="phone-app-grid">
+          {[['messages','✉','Messages','#58a6ff'],['instagram','◎','Instagram','#e65c9c'],['x','𝕏','X / Twitter','#eef3f4'],['tiktok','♪','TikTok','#5eead4'],['youtube','▶','YouTube','#ff5555'],['facebook','f','Facebook','#5798ff'],['spotify','♫','Soundify','#25d879']].map(([id,icon,name,color])=><button type="button" key={id} className="phone-app" onClick={()=>id==='messages'?setPhoneView('messages'):setSocialApp(id as typeof socialApp)}><span style={{color}}>{icon}</span><b>{name}</b></button>)}
+        </div>
+        <div className="phone-world-preview"><div className="phone-block-head"><b>WORLD FEED</b><button onClick={()=>setPhoneView('call')}>CALL SOMEONE</button></div>
+          {game.worldSocialPosts.slice(0,3).map(post=><article className="social-feed-post" key={post.id}><div className="social-post-author"><span className="mini-avatar world-avatar">{post.author[0]}</span><div><b>{post.author}</b><small>{post.handle} · {post.platform} · Week {post.week}</small></div></div><p>{post.text}</p><div className="social-post-reactions"><span>♡ {post.likes}</span><span>◯ {post.comments}</span><span>{post.topic}</span></div></article>)}
+        </div>
+      </>}
+      {phoneView==='messages'&&<div className="phone-messages">
+        <div className="phone-back-row"><button onClick={()=>setPhoneView('apps')}>‹ All apps</button><span>SMS · PRIVATE</span></div>
+        <label>Conversation</label><select className="text-input" value={activeContact} onChange={e=>setActiveContact(e.target.value)}>{game.relationships.map(person=><option key={person.id} value={person.name}>{person.name} · {person.role}</option>)}</select>
+        <div className="message-thread">{game.phoneMessages.filter(m=>m.from===activeContact||m.to===activeContact).slice(0,30).reverse().map(m=><div key={m.id} className={m.incoming?'message-bubble incoming':'message-bubble outgoing'}><small>{m.incoming?m.from:'You'} · {m.topic}</small><p>{m.text}</p><time>Week {m.week}, {m.year}</time></div>)}{!game.phoneMessages.some(m=>m.from===activeContact||m.to===activeContact)&&<p className="phone-empty">No messages yet. Start a conversation.</p>}</div>
+        <label>Choose a topic</label><select className="text-input" value={messageTopic} onChange={e=>setMessageTopic(e.target.value)}>{['How are you?','Love & relationships','Music & dreams','School & work','Plans & hanging out','Apology & serious talk','Random conversation'].map(t=><option key={t}>{t}</option>)}</select>
+        <textarea className="text-input" rows={3} value={messageDraft} onChange={e=>setMessageDraft(e.target.value)} placeholder="Write a message..."/>
+        <button className="primary-button" disabled={!messageDraft.trim()} onClick={()=>{void sendMessage(activeContact,messageTopic,messageDraft);setMessageDraft('')}}>SEND MESSAGE ↗</button>
+        <p className="phone-hint">Replies are generated from a large combination of topics, relationship context and conversation history. Characters may also contact you independently.</p>
+        <button className="phone-call-button" onClick={()=>{void callContact(activeContact);setPhoneView('call')}}>☎ CALL {activeContact}</button>
+      </div>}
+      {phoneView==='call'&&<div className="phone-call-screen"><div className="call-avatar">{(activeContact[0]||'D').toUpperCase()}</div><small>IN-GAME PHONE</small><h3>{activeContact}</h3><p>Text-based call simulation</p>{game.phoneCalls.filter(c=>c.contact===activeContact).slice(0,1).map(call=><div className="call-transcript" key={call.id}>{call.transcript.map((line,i)=><p key={i}><b>{line.speaker}:</b> {line.text}</p>)}</div>)}<button className="primary-button" onClick={()=>{const call=game.phoneCalls.find(c=>c.contact===activeContact&&c.active);if(call)void finishCall(call.id);setPhoneView('messages')}}>ANSWER / CONTINUE CALL</button><button className="phone-decline" onClick={()=>setPhoneView('apps')}>END CALL</button></div>}
+      {phoneView==='apps'&&<><div className="social-app-grid">{[['home','⌂','All social feeds'],['instagram','◎','Instagram'],['x','𝕏','X / Twitter'],['tiktok','♪','TikTok'],['youtube','▶','YouTube'],['facebook','f','Facebook']].map(([id,icon,name])=><button type="button" key={id} className={socialApp===id?'social-app selected':'social-app'} onClick={()=>setSocialApp(id as typeof socialApp)}><span>{icon}</span><b>{name}</b></button>)}</div><section className="social-network-panel"><div className="social-network-head"><div><span className="small-kicker">LIVE IN-GAME FEED</span><h3>{socialApp==='home'?'People are talking':socialApp.toUpperCase()}</h3></div></div>{game.worldSocialPosts.filter(p=>socialApp==='home'||p.platform.toLowerCase().includes(socialApp)).slice(0,20).map(post=><article className="social-feed-post" key={post.id}><div className="social-post-author"><span className="mini-avatar">{post.author[0]}</span><div><b>{post.author}</b><small>{post.handle} · Week {post.week}</small></div></div><p>{post.text}</p><div className="social-post-reactions"><span>♡ {post.likes}</span><span>◯ {post.comments}</span><span>{post.topic}</span></div></article>)}</section></>}
     </div>}
     <div className="next-week-dock"><div><b>WEEK {game.week} OF 52</b><small>{game.actionsThisWeek} of 3 decisions used · Your choices are saved automatically</small></div><button type="button" disabled={game.actionsThisWeek<1||!!game.pendingScenario} onClick={()=>{setCustom('');void nextWeek()}}>NEXT WEEK <span>→</span></button></div>
     <p className="autosave-note">● Your life saves automatically on this device.</p>
