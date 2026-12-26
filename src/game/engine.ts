@@ -33,7 +33,7 @@ export function createNewLife(setup: CharacterSetup, now = Date.now()): GameStat
     ...(setup.relationshipStatus === 'dating' ? [{ id: id(), name: 'Deborah', role: 'Girlfriend', closeness: 68, trust: 62, status: 'Together · around 2 years', notes: 'A meaningful relationship that needs time, communication and mutual effort.' }] : []),
     { id: id(), name: 'Bernard (Young Latel)', role: 'Best friend · fellow rapper', closeness: 75, trust: 70, status: 'Close friends', notes: 'An upcoming rapper with ambitions of his own. Friendship and music collaboration may overlap.' },
   ]
-  const event: LifeEvent = { id: id(), week: 1, year: 2027, category: 'Life', title: 'An ordinary beginning', description: 'A new week begins in Kabwe. You are an EET student with limited money, an independent music identity and no guaranteed career path. The future is open, but opportunities will have to be earned.', impact: 'No automatic job, admission, contract, fame or wealth.' }
+  const event: LifeEvent = { id: id(), week: 1, year: 2027, category: 'Life', title: 'An ordinary beginning', description: `A new week begins in ${setup.city}. You are an EET student with limited money, an independent music identity and no guaranteed career path. The future is open, but opportunities will have to be earned.`, impact: 'No automatic job, admission, contract, fame or wealth.' }
   return {
     id: id(), character: setup, stats, personality,
     finances: { cash: Math.min(setup.startingMoney, 120), bank: Math.max(0, setup.startingMoney - 120), incomeThisWeek: 0, expensesThisWeek: 0, debt: 0, savings: 0, investments: 0, assets: ['Personal phone', 'Everyday clothing'] },
@@ -181,15 +181,19 @@ export function advanceWeek(state: GameState, random = Math.random): GameState {
   const rent = next.character.housing === 'family_home' ? 0 : next.character.housing === 'shared_room' ? 160 : 300
   const living = next.character.difficulty === 'hardcore' ? 1.15 : 1
   const weeklyCosts = Math.round((rent + 110) * living)
-  next.finances.cash -= weeklyCosts
+  let remainingCost = weeklyCosts
+  const cashUsed = Math.min(next.finances.cash, remainingCost)
+  next.finances.cash -= cashUsed
+  remainingCost -= cashUsed
+  const bankUsed = Math.min(next.finances.bank, remainingCost)
+  next.finances.bank -= bankUsed
+  remainingCost -= bankUsed
   next.finances.expensesThisWeek = weeklyCosts
-  if (next.finances.cash < 0) {
-    const shortfall = Math.abs(next.finances.cash)
-    next.finances.cash = 0
-    next.finances.debt += shortfall
-    next.events.unshift(addEvent(next, 'Money', 'You ran short this week', `Your cash could not cover K${shortfall} of basic costs. The unpaid amount has become debt in this simulation.`, `Debt +K${shortfall}.`))
+  if (remainingCost > 0) {
+    next.finances.debt += remainingCost
+    next.events.unshift(addEvent(next, 'Money', 'You ran short this week', `Your cash and bank balance could not cover K${remainingCost} of basic costs. The unpaid amount has become debt in this simulation.`, `Debt +K${remainingCost}.`))
   } else {
-    next.events.unshift(addEvent(next, 'Money', 'Weekly living costs', `You spent K${weeklyCosts} on ordinary living costs and accommodation.`, `Expenses -K${weeklyCosts}.`))
+    next.events.unshift(addEvent(next, 'Money', 'Weekly living costs', `You spent K${weeklyCosts} on ordinary living costs and accommodation, using cash and bank funds.`, `Expenses -K${weeklyCosts}.`))
   }
   if (next.education.status === 'studying' && random() < 0.12) {
     const result = random() > 0.35
