@@ -3,6 +3,7 @@ import type { CharacterSetup, GameState, LifeAction } from './types'
 import { advanceWeek, createNewLife, performWeeklyAction, resolveLifeScenario, sendPhoneMessage, startPhoneCall, finishPhoneCall } from './engine'
 import { deleteLife, loadLives, saveLife } from './database'
 import { advanceLivingWorld } from './world'
+import { advanceWorldSystems, interactWithNpc, startWorldActivity, travelWorld } from './prototypeSystems'
 
 interface GameStore {
   game: GameState | null
@@ -19,6 +20,9 @@ interface GameStore {
   removeLife: (id: string) => Promise<void>
   advanceWorld: (minutes?: number) => Promise<void>
   setWorldLocation: (location: string) => Promise<void>
+  travelToWorldPlace: (location: string) => Promise<void>
+  startWorldActivity: (activityId: string) => Promise<void>
+  interactWithWorldNpc: (personId: string, kind: 'talk'|'invite'|'greet') => Promise<void>
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
@@ -62,8 +66,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const game = get().saves.find((save) => save.id === id)
     if (game) set({ game })
   },
-  advanceWorld: async (minutes = 60) => { const current=get().game;if(!current)return;const game=advanceLivingWorld(current,minutes);set({game});await saveLife(game) },
+  advanceWorld: async (minutes = 60) => { const current=get().game;if(!current)return;let game=advanceLivingWorld(current,minutes);game=advanceWorldSystems(game,minutes);set({game});await saveLife(game) },
   setWorldLocation: async (location) => { const current=get().game;if(!current)return;const game={...current,worldLocation:location,updatedAt:Date.now()};set({game});await saveLife(game) },
+  travelToWorldPlace: async (location) => { const current=get().game;if(!current)return;const game=travelWorld(current,location);set({game});await saveLife(game) },
+  startWorldActivity: async (activityId) => { const current=get().game;if(!current)return;const game=startWorldActivity(current,activityId);set({game});await saveLife(game) },
+  interactWithWorldNpc: async (personId,kind) => { const current=get().game;if(!current)return;const game=interactWithNpc(current,personId,kind);set({game});await saveLife(game) },
   removeLife: async (id) => {
     await deleteLife(id)
     if (get().game?.id === id) set({ game: null })
