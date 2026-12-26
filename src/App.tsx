@@ -145,14 +145,14 @@ function Dashboard() {
     </div>}
 
     {tab==='social'&&<div className="tab-content social-page phone-shell">
-      <section className="phone-status"><span>● {game.character.city} · Week {game.week}, {game.year}</span><span>▮▮▮  Wi-Fi  ▰</span></section>
+      {game.phoneCalls.some(call=>call.active&&call.incoming)&&<div className="incoming-call-banner"><div><small>INCOMING CALL</small><b>{game.phoneCalls.find(call=>call.active&&call.incoming)?.contact}</b><span>{game.phoneCalls.find(call=>call.active&&call.incoming)?.reason}</span></div><button onClick={()=>{const call=game.phoneCalls.find(item=>item.active&&item.incoming);if(call){setActiveContact(call.contact);setPhoneView('call')}}}>ANSWER</button><button onClick={()=>{const call=game.phoneCalls.find(item=>item.active&&item.incoming);if(call)void finishCall(call.id)}}>DECLINE</button></div>}<section className="phone-status"><span>● {game.character.city} · Week {game.week}, {game.year}</span><span>▮▮▮  Wi-Fi  ▰</span></section>
       <section className="phone-heading"><div><small>YOUR DEVICE</small><h2>{phoneView==='messages'?'Messages':phoneView==='call'?'Phone call':'Your phone'}</h2></div><span className="phone-clock">09:41</span></section>
       {phoneView==='apps'&&<>
         <div className="phone-profile-widget"><div><small>YOUR PUBLIC LIFE</small><b>{game.character.stageName||game.character.name}</b><span>{game.followers.toLocaleString()} people follow your journey</span></div><div className="phone-avatar">{(game.character.stageName||game.character.name).charAt(0)}</div></div>
         <div className="phone-app-grid">
           {[['messages','✉','Messages','#58a6ff'],['instagram','◎','Instagram','#e65c9c'],['x','𝕏','X / Twitter','#eef3f4'],['tiktok','♪','TikTok','#5eead4'],['youtube','▶','YouTube','#ff5555'],['facebook','f','Facebook','#5798ff'],['spotify','♫','Soundify','#25d879']].map(([id,icon,name,color])=><button type="button" key={id} className="phone-app" onClick={()=>id==='messages'?setPhoneView('messages'):setSocialApp(id as typeof socialApp)}><span style={{color}}>{icon}</span><b>{name}</b></button>)}
         </div>
-        <div className="phone-world-preview"><div className="phone-block-head"><b>WORLD FEED</b><button onClick={()=>setPhoneView('call')}>CALL SOMEONE</button></div>
+        <div className="phone-world-preview"><div className="phone-block-head"><b>WORLD FEED</b><button onClick={()=>{void callContact(activeContact);setPhoneView('call')}}>CALL SOMEONE</button></div>
           {game.worldSocialPosts.slice(0,3).map(post=><article className="social-feed-post" key={post.id}><div className="social-post-author"><span className="mini-avatar world-avatar">{post.author[0]}</span><div><b>{post.author}</b><small>{post.handle} · {post.platform} · Week {post.week}</small></div></div><p>{post.text}</p><div className="social-post-reactions"><span>♡ {post.likes}</span><span>◯ {post.comments}</span><span>{post.topic}</span></div></article>)}
         </div>
       </>}
