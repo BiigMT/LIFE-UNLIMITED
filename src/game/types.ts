@@ -26,7 +26,7 @@ export interface GameState {
  id:string; character:CharacterSetup; stats:LifeStats; personality:PersonalityTraits; finances:FinanceState; relationships:Relationship[];
  npcConnections?:{from:string;to:string;type:string;strength:number;history:string[]}[]; education:EducationState; careers:CareerTrack[]; followers:number;
  week:number; year:number; ageWeeks:number; actionsThisWeek:number; weeklyChoices:WeeklyChoice[]; worldTimeMinutes?:number; worldDay?:number; worldLocation?:string;
- worldActivity?:WorldActivityState; worldTravel?:WorldTravelState; worldTransport?:number;
+ worldActivity?:WorldActivityState; worldTravel?:WorldTravelState; worldTransport?:number; returnTicketTo?:string;
  events:LifeEvent[]; pendingScenario:LifeScenario|null; achievements:string[]; createdAt:number; updatedAt:number;
  musicIndustry:MusicState; footballCareer:FootballState; actingCareer:ActingState; businesses:Business[]; properties:PropertyAsset[]; vehicles:VehicleAsset[];
  travelHistory:string[]; socialPosts:SocialPost[]; npcMemoryLog:string[]; phoneMessages:PhoneMessage[]; phoneCalls:PhoneCall[]; worldSocialPosts:WorldSocialPost[]
