@@ -65,7 +65,8 @@ describe('weekly life simulation', () => {
     expect(next.worldSocialPosts.length).toBeGreaterThan(0)
     expect(next.phoneCalls.length).toBeGreaterThan(0)
     expect(next.phoneCalls[0].incoming).toBe(true)
-    expect(next.phoneCalls[0].contact).not.toBe('Deborah') || expect(next.phoneCalls.length).toBeGreaterThan(0)
+    expect(next.phoneMessages.some(message => message.incoming)).toBe(true)
+    expect(next.relationships.length).toBeGreaterThanOrEqual(15)
   })
 
   it('does not force a major decision scenario every week', () => {
