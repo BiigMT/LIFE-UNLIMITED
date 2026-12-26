@@ -40,30 +40,77 @@ function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => voi
 function Dashboard() {
   const { game, doAction, nextWeek } = useGameStore()
   const [custom, setCustom] = useState('')
+  const [tab, setTab] = useState<'life'|'people'|'career'|'money'>('life')
   if (!game) return null
-  const age = game.character.age + Math.floor(game.ageWeeks/52)
-  const totalMoney = game.finances.cash + game.finances.bank
+  const age = game.character.age + Math.floor(game.ageWeeks / 52)
+  const cash = game.finances.cash + game.finances.bank
   const latest = game.events[0]
-  const statRows = [['Health',game.stats.health],['Energy',game.stats.energy],['Mood',game.stats.mood],['Fitness',game.stats.fitness],['Stress',game.stats.stress],['Education',game.stats.education],['Music',game.stats.music],['Football',game.stats.football],['Acting',game.stats.acting],['Social',game.stats.social]] as const
-  return <main className="game-shell">
-    <header className="game-header"><div className="brand"><span className="brand-mark">LU</span><div><b>LIFE UNLIMITED</b><small>THE LONG GAME · ZAMBIA</small></div></div><span className="difficulty-tag">{game.character.difficulty.toUpperCase()}</span></header>
-    <section className="welcome-panel"><div className="eyebrow">{game.character.city.toUpperCase()}, ZAMBIA · YEAR {game.year} · WEEK {game.week}</div><h1>{game.character.name}<span>, age {age}</span></h1>{game.character.stageName&&<p className="stage-name">Artist identity: {game.character.stageName}</p>}<p>One week at a time. Your future is not decided yet.</p><div className="money-line"><span>TOTAL AVAILABLE MONEY</span><strong>K{totalMoney.toLocaleString()}</strong></div><div className="sub-meta">Cash K{game.finances.cash.toLocaleString()} <span>•</span> Bank K{game.finances.bank.toLocaleString()} <span>•</span> Debt K{game.finances.debt.toLocaleString()}</div></section>
-    <section className="stats-panel"><div className="section-heading"><h2>Life status</h2><span>WEEKLY CHECK-IN</span></div><div className="stats-grid">{statRows.map(([label,value])=><div className="stat" key={label}><div><span>{label}</span><b>{value}</b></div><div className="meter"><i style={{width:`${value}%`}}/></div></div>)}</div></section>
-    <section className="stats-panel"><div className="section-heading"><h2>Education & direction</h2><span>NO CAREER LOCK-IN</span></div><div className="info-panel"><b>{game.education.programme}</b><p>{game.education.institution} · {game.education.status.replace('_',' ')}</p><small>Attendance {game.education.attendance}% · Grade average {game.education.gradeAverage}% · Exam readiness {game.education.examReadiness}%</small><div className="career-tags">{game.careers.map(c=><span key={c.field}>{c.field}: {c.level}</span>)}</div></div></section>
-    <section className="stats-panel"><div className="section-heading"><h2>People in your life</h2><span>RELATIONSHIPS</span></div><div className="relationship-grid">{game.relationships.map(r=><article className="person-card" key={r.id}><b>{r.name}</b><small>{r.role} · {r.status}</small><div className="person-meters"><span>Closeness {r.closeness}/100</span><span>Trust {r.trust}/100</span></div></article>)}</div></section>
+  const stats = [
+    { label: 'Health', value: game.stats.health, icon: '💚' },
+    { label: 'Happiness', value: game.stats.mood, icon: '😊' },
+    { label: 'Smarts', value: game.stats.education, icon: '🧠' },
+    { label: 'Fitness', value: game.stats.fitness, icon: '💪' },
+    { label: 'Stress', value: game.stats.stress, icon: '😵', reverse: true },
+  ]
+  const tabs = [{id:'life',label:'Life',icon:'📖'},{id:'people',label:'People',icon:'👥'},{id:'career',label:'Career',icon:'🎯'},{id:'money',label:'Money',icon:'💰'}] as const
+  return <main className="bitlife-shell">
+    <header className="bitlife-topbar">
+      <div className="brand"><span className="brand-mark">LU</span><div><b>LIFE UNLIMITED</b><small>YOUR LIFE SIMULATOR</small></div></div>
+      <span className="year-chip">{game.year}</span>
+    </header>
 
-    <section className="stats-panel"><div className="section-heading"><h2>Music industry</h2><span>YOUNG MT · INDEPENDENT</span></div><div className="info-panel"><b>{game.musicIndustry.label}</b><p>Studio skill {game.musicIndustry.studioSkill}/100 · Industry reputation {game.musicIndustry.industryReputation}/100</p><small>{game.musicIndustry.demos.length} demo(s) ready · {game.musicIndustry.catalogue.length} release(s) · Rival: {game.musicIndustry.rival || 'No known rival'}</small>{game.musicIndustry.dealOffer && <p>Deal offer: {game.musicIndustry.dealOffer}</p>}<div className="career-tags">{game.musicIndustry.catalogue.slice(0,4).map((release,i)=><span key={i}>{release.title} · {release.streams} streams · K{release.totalRoyalties} royalties</span>)}</div></div></section>
-    <section className="stats-panel"><div className="section-heading"><h2>Football career</h2><span>PLAYER PATH</span></div><div className="info-panel"><b>{game.footballCareer.club || 'Unattached · no club'}</b><p>{game.footballCareer.division} · {game.footballCareer.position}</p><small>{game.footballCareer.matches} matches · {game.footballCareer.goals} goals · {game.footballCareer.assists} assists · {game.footballCareer.injuries} injuries</small><p>Contract: {game.footballCareer.contractWeeks} weeks · Wage: K{game.footballCareer.wage}/match · Fitness: {game.footballCareer.fitnessStatus}</p><small>Transfer approaches: {game.footballCareer.transferOffers.join(', ') || 'None'} · Previous clubs: {game.footballCareer.transferHistory.join(' / ') || 'None'}</small></div></section>
-    <section className="stats-panel"><div className="section-heading"><h2>Acting & film</h2><span>SCREEN CREDITS</span></div><div className="info-panel"><b>{game.actingCareer.currentProduction || 'No current production'}</b><p>{game.actingCareer.auditions} auditions · {game.actingCareer.roles} roles · {game.actingCareer.classes} practice sessions</p><small>Total acting earnings: K{game.actingCareer.totalEarnings}</small><div className="career-tags">{game.actingCareer.credits.map((credit,i)=><span key={i}>{credit}</span>)}</div></div></section>
-    <section className="stats-panel"><div className="section-heading"><h2>Business & assets</h2><span>OWNERSHIP</span></div><div className="info-panel"><b>{game.businesses.filter(b=>b.owned).length} active business(es)</b><p>{game.properties.filter(p=>p.owned).length} property asset(s) · {game.vehicles.filter(v=>v.owned).length} vehicle(s)</p><small>Businesses have operating costs. Vehicles incur weekly running costs. Property income depends on rental assets.</small><div className="career-tags">{game.businesses.filter(b=>b.owned).map((b,i)=><span key={i}>{b.name} · weekly costs K{b.weeklyCosts}</span>)}{game.properties.filter(p=>p.owned).map((p,i)=><span key={'p'+i}>{p.name} · K{p.value}</span>)}{game.vehicles.filter(v=>v.owned).map((v,i)=><span key={'v'+i}>{v.name} · running K{v.weeklyRunningCost}/week</span>)}</div></div></section>
-    <section className="stats-panel"><div className="section-heading"><h2>Social life & memories</h2><span>PEOPLE REMEMBER</span></div><div className="info-panel"><b>Recent social activity</b>{game.socialPosts.slice(0,3).map((post,i)=><p key={i}>“{post.text}” · {post.likes} likes · {post.comments} comments · +{post.followersGained} followers</p>)}<small>{game.travelHistory.length ? 'Recent travel: '+game.travelHistory.slice(0,4).join(', ') : 'No trips recorded yet.'}</small>{game.npcMemoryLog.slice(0,4).map((memory,i)=><p key={'m'+i}>{memory}</p>)}</div></section>
-    <section className="actions-panel"><div className="section-heading"><h2>Choose this week's focus</h2><span>{game.actionsThisWeek ? 'DECISION MADE' : 'ONE MAIN ACTION'}</span></div><p className="section-hint">Choose one direction for this week. Results are uncertain and some consequences may take time to appear.</p><div className="action-grid">{game.weeklyChoices.map(choice=><button type="button" key={choice.id} className="action-card" disabled={game.actionsThisWeek>=1} onClick={()=>void doAction(choice.id)}><span className="action-icon">{choice.title.split(' ')[0]}</span><b>{choice.title.substring(choice.title.indexOf(' ')+1)}</b><small>{choice.description}</small></button>)}</div><div className="custom-action"><label className="field-label">Or describe your own action</label><textarea className="text-input" rows={2} value={custom} onChange={e=>setCustom(e.target.value)} placeholder="What do you want to do this week?"/><button type="button" className="secondary-button" disabled={game.actionsThisWeek>=1||!custom.trim()} onClick={()=>void doAction('custom',custom)}>DO CUSTOM ACTION</button></div>
-      {latest&&<section className="outcome-panel" aria-live="polite"><div className="outcome-label">LATEST DEVELOPMENT</div><b>{latest.title}</b><p>{latest.description}</p><small>{latest.impact}</small></section>}
-      <button type="button" className="next-day-button" disabled={game.actionsThisWeek<1} onClick={()=>{setCustom('');void nextWeek()}}>END WEEK & CONTINUE <span>→</span></button>
+    <section className="life-identity">
+      <div className="identity-kicker">{game.character.city.toUpperCase()}, ZAMBIA · {game.character.difficulty.toUpperCase()}</div>
+      <div className="identity-main"><div className="avatar-circle">{game.character.name.trim().charAt(0).toUpperCase()}</div><div><h1>{game.character.name}</h1><p>Age {age} · {game.character.stageName || 'Finding your path'}</p></div></div>
+      <div className="identity-facts"><span>📍 {game.character.city}</span><span>📅 {game.year}</span><span>💵 K{cash.toLocaleString()}</span></div>
     </section>
-    <section className="stats-panel"><div className="section-heading"><h2>Money & possessions</h2><span>FINANCIAL RECORD</span></div><div className="info-panel finance-grid"><span>Income this week <b>K{game.finances.incomeThisWeek}</b></span><span>Expenses this week <b>K{game.finances.expensesThisWeek}</b></span><span>Savings <b>K{game.finances.savings}</b></span><span>Investments <b>K{game.finances.investments}</b></span><span>Followers <b>{game.followers.toLocaleString()}</b></span><span>Achievements <b>{game.achievements.length}</b></span></div><p className="asset-line">Assets: {game.finances.assets.join(' · ')}</p></section>
-    <section className="journal-panel"><div className="section-heading"><h2>Life journal</h2><span>RECENT HISTORY</span></div>{game.events.slice(0,10).map(event=><article className="journal-entry" key={event.id}><div className="journal-date">W{event.week} · {event.year}</div><div><b>{event.title}</b><p>{event.description}</p><small>{event.impact}</small></div></article>)}</section>
-    <p className="save-note"><span className="save-dot"/> Progress saves automatically on this device. One turn equals one week.</p>
+
+    <section className="life-stats">
+      {stats.map(stat=><div className="life-stat" key={stat.label}><div className="life-stat-top"><span>{stat.icon} {stat.label}</span><b>{stat.value}</b></div><div className="life-meter"><i className={stat.reverse?'reverse':''} style={{width:`${stat.value}%`}}/></div></div>)}
+    </section>
+
+    <nav className="life-tabs" aria-label="Life sections">
+      {tabs.map(item=><button type="button" key={item.id} className={tab===item.id?'life-tab active':'life-tab'} onClick={()=>setTab(item.id)}><span>{item.icon}</span>{item.label}</button>)}
+    </nav>
+
+    {tab==='life'&&<div className="tab-content">
+      <section className="year-choice-panel">
+        <div className="year-choice-heading"><div><span className="small-kicker">YOUR STORY</span><h2>What will you do this year?</h2></div><span className="choice-count">{game.actionsThisWeek}/3</span></div>
+        <div className="choice-progress"><i style={{width:`${game.actionsThisWeek/3*100}%`}}/></div>
+        <p className="muted-copy">Make up to three important decisions before moving into the next year. Every choice has consequences.</p>
+        <div className="bitlife-actions">{game.weeklyChoices.map(choice=><button type="button" key={choice.id} className="bitlife-action" disabled={game.actionsThisWeek>=3} onClick={()=>void doAction(choice.id)}><span className="bitlife-action-icon">{choice.title.split(' ')[0]}</span><span className="bitlife-action-copy"><b>{choice.title.substring(choice.title.indexOf(' ')+1)}</b><small>{choice.description}</small></span><span className="action-chevron">›</span></button>)}</div>
+        <div className="custom-action-bitlife"><label className="field-label">Or do something else</label><textarea className="text-input" rows={2} value={custom} onChange={e=>setCustom(e.target.value)} placeholder="Tell the story what you want to do..."/><button type="button" className="secondary-button" disabled={game.actionsThisWeek>=3||!custom.trim()} onClick={()=>{void doAction('custom',custom);setCustom('')}}>MAKE IT HAPPEN</button></div>
+      </section>
+
+      {latest&&<section className="latest-story"><div className="story-label">LATEST STORY</div><div className="story-category">{latest.category} · {latest.year}</div><h3>{latest.title}</h3><p>{latest.description}</p><small>{latest.impact}</small></section>}
+
+      <section className="life-feed"><div className="feed-heading"><h2>Your life story</h2><span>RECENT EVENTS</span></div>
+        {game.events.slice(0,12).map(event=><article className="feed-event" key={event.id}><div className="feed-dot"/><div className="feed-body"><div className="feed-meta">{event.category} <span>·</span> {event.year} · Week {event.week}</div><b>{event.title}</b><p>{event.description}</p><small>{event.impact}</small></div></article>)}
+      </section>
+      <button type="button" className="age-up-button" disabled={game.actionsThisWeek<1} onClick={()=>{setCustom('');void nextWeek()}}><span><b>AGE UP</b><small>Move forward one year · 52 weeks pass</small></span><strong>→</strong></button>
+      <p className="autosave-note">● Your life saves automatically on this device.</p>
+    </div>}
+
+    {tab==='people'&&<div className="tab-content">
+      <section className="tab-intro"><span className="small-kicker">YOUR CIRCLE</span><h2>People in your life</h2><p>Relationships change with time, attention, trust and the choices you make.</p></section>
+      {game.relationships.map(person=><article className="person-bitlife-card" key={person.id}><div className="person-bitlife-head"><div className="person-avatar">{person.name.charAt(0)}</div><div><b>{person.name}</b><small>{person.role} · {person.status}</small></div></div><div className="relationship-bars"><div><span>Closeness</span><b>{person.closeness}%</b><i><em style={{width:`${person.closeness}%`}}/></i></div><div><span>Trust</span><b>{person.trust}%</b><i><em style={{width:`${person.trust}%`}}/></i></div></div><p>{person.notes}</p>{person.memories.slice(-3).map((memory,i)=><small className="memory-line" key={i}>• {memory}</small>)}</article>)}
+      {game.npcMemoryLog.slice(0,8).map((memory,i)=><p className="memory-line" key={i}>📌 {memory}</p>)}
+    </div>}
+
+    {tab==='career'&&<div className="tab-content">
+      <section className="tab-intro"><span className="small-kicker">YOUR FUTURE</span><h2>Career & education</h2><p>You are not locked into one path. Your skills, reputation and opportunities shape what becomes possible.</p></section>
+      <article className="career-bitlife-card"><h3>🎓 Education</h3><b>{game.education.programme}</b><p>{game.education.institution} · {game.education.status.replace('_',' ')}</p><div className="career-metrics"><span>Attendance <b>{game.education.attendance}%</b></span><span>Grades <b>{game.education.gradeAverage}%</b></span><span>Exam readiness <b>{game.education.examReadiness}%</b></span></div></article>
+      <article className="career-bitlife-card"><h3>🎤 Music</h3><b>{game.musicIndustry.label} · {game.character.stageName || game.character.name}</b><p>{game.musicIndustry.studioSkill} studio skill · {game.musicIndustry.industryReputation} industry reputation</p><p>{game.musicIndustry.demos.length} demos · {game.musicIndustry.catalogue.length} releases · {game.followers.toLocaleString()} followers</p>{game.musicIndustry.catalogue.slice(0,4).map((release,i)=><small className="memory-line" key={i}>{release.title} · {release.streams.toLocaleString()} streams · K{release.totalRoyalties} royalties</small>)}</article>
+      <article className="career-bitlife-card"><h3>⚽ Football</h3><b>{game.footballCareer.club || 'No club yet'}</b><p>{game.footballCareer.division} · {game.footballCareer.position}</p><div className="career-metrics"><span>Matches <b>{game.footballCareer.matches}</b></span><span>Goals <b>{game.footballCareer.goals}</b></span><span>Assists <b>{game.footballCareer.assists}</b></span></div><small className="memory-line">Contract: {game.footballCareer.contractWeeks} weeks · {game.footballCareer.fitnessStatus}</small></article>
+      <article className="career-bitlife-card"><h3>🎬 Acting</h3><b>{game.actingCareer.currentProduction || 'No current production'}</b><p>{game.actingCareer.auditions} auditions · {game.actingCareer.roles} roles · {game.actingCareer.classes} classes</p><small className="memory-line">Credits: {game.actingCareer.credits.join(', ') || 'None yet'}</small></article>
+    </div>}
+
+    {tab==='money'&&<div className="tab-content">
+      <section className="money-summary"><span className="small-kicker">FINANCIAL LIFE</span><h2>K{cash.toLocaleString()}</h2><p>Total available money</p><div className="money-columns"><span>Cash <b>K{game.finances.cash.toLocaleString()}</b></span><span>Bank <b>K{game.finances.bank.toLocaleString()}</b></span><span>Debt <b>K{game.finances.debt.toLocaleString()}</b></span></div></section>
+      <article className="career-bitlife-card"><h3>💳 This year so far</h3><div className="career-metrics"><span>Income <b>K{game.finances.incomeThisWeek}</b></span><span>Expenses <b>K{game.finances.expensesThisWeek}</b></span><span>Savings <b>K{game.finances.savings}</b></span></div><p>Investments: K{game.finances.investments}</p></article>
+      <article className="career-bitlife-card"><h3>🏠 Assets & property</h3><p>{game.businesses.filter(x=>x.owned).length} businesses · {game.properties.filter(x=>x.owned).length} properties · {game.vehicles.filter(x=>x.owned).length} vehicles</p>{game.finances.assets.map((asset,i)=><small className="memory-line" key={i}>• {asset}</small>)}{game.properties.filter(x=>x.owned).map((asset,i)=><small className="memory-line" key={'p'+i}>• {asset.name} · K{asset.value}</small>)}{game.vehicles.filter(x=>x.owned).map((asset,i)=><small className="memory-line" key={'v'+i}>• {asset.name} · K{asset.value}</small>)}</article>
+      <article className="career-bitlife-card"><h3>📱 Social media</h3><b>{game.followers.toLocaleString()} followers</b>{game.socialPosts.slice(0,5).map((post,i)=><p className="social-post-line" key={i}>“{post.text}” · {post.likes} likes · {post.comments} comments</p>)}</article>
+    </div>}
   </main>
 }
 
@@ -74,7 +121,7 @@ export default function App() {
   if(game) return <Dashboard/>
   return <div className="home-shell">{showCreator?<CharacterCreator onStart={setup=>void startLife(setup)}/>:<>
     <header className="brand"><span className="brand-mark">LU</span><div><b>LIFE UNLIMITED</b><small>YOUR LIFE. YOUR CONSEQUENCES.</small></div></header>
-    <section className="hero"><p className="eyebrow">A REALISTIC LIFE SIMULATION RPG</p><h1>One life.<br/><em>No guaranteed endings.</em></h1><p>Build your future through education, work, music, football, acting, relationships and difficult choices. The world does not revolve around you.</p><button className="primary-button" onClick={()=>setShowCreator(true)}>START A NEW LIFE <span>→</span></button><div className="hero-foot">ZAMBIA · OFFLINE-FIRST · ONE TURN = ONE WEEK</div></section>
-    {saves.length>0&&<section className="saved-list"><h2>Continue a life</h2>{saves.map(save=><div className="saved-row" key={save.id}><button onClick={()=>void continueLife(save.id)}><b>{save.character.name}</b><small>Age {save.character.age+Math.floor((save.ageWeeks??0)/52)} · {save.year} Week {save.week??1}</small></button><button className="delete-button" onClick={()=>{if(confirm('Delete this life permanently?'))void removeLife(save.id)}}>×</button></div>)}</section>}
+    <section className="hero"><p className="eyebrow">A REALISTIC LIFE SIMULATION RPG</p><h1>One life.<br/><em>No guaranteed endings.</em></h1><p>Live your life. Make decisions, build relationships, find work, chase dreams, face random events and discover where your story takes you.</p><button className="primary-button" onClick={()=>setShowCreator(true)}>START A NEW LIFE <span>→</span></button><div className="hero-foot">ZAMBIA · OFFLINE-FIRST · ONE TURN = ONE YEAR</div></section>
+    {saves.length>0&&<section className="saved-list"><h2>Continue a life</h2>{saves.map(save=><div className="saved-row" key={save.id}><button onClick={()=>void continueLife(save.id)}><b>{save.character.name}</b><small>Age {save.character.age+Math.floor((save.ageWeeks??0)/52)} · Year {save.year}</small></button><button className="delete-button" onClick={()=>{if(confirm('Delete this life permanently?'))void removeLife(save.id)}}>×</button></div>)}</section>}
   </>}</div>
 }
