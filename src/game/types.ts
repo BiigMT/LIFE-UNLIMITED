@@ -38,7 +38,7 @@ export interface MusicState {
 }
 export interface FootballState {
   club: string; division: string; position: string; contractWeeks: number; wage: number
-  trialInvites: string[]; matches: number; goals: number; assists: number; injuries: number
+  trialInvites: string[]; transferOffers: string[]; transferHistory: string[]; matches: number; goals: number; assists: number; injuries: number
   fitnessStatus: string; agent: string
 }
 export interface ActingState {
@@ -64,7 +64,7 @@ export interface GameState {
 }
 export type LifeAction =
   | 'study' | 'music_practice' | 'music_record' | 'music_release' | 'music_network' | 'music_deal'
-  | 'football_training' | 'football_trial' | 'football_match' | 'football_contract'
+  | 'football_training' | 'football_trial' | 'football_match' | 'football_contract' | 'football_transfer'
   | 'acting_practice' | 'acting_audition' | 'acting_role'
   | 'casual_work' | 'spend_time_deborah' | 'meet_people' | 'rest' | 'family_time'
   | 'business_start' | 'business_manage' | 'property_invest' | 'vehicle_buy'
