@@ -502,7 +502,7 @@ function simulateIndependentLives(state: GameState, random: () => number): LifeE
       person.socialStanding=clamp((person.socialStanding??20)+1);person.memories.unshift('Spent time with people in their circle.');
     }
     const stress=person.stressLevel??25;
-    person.stressLevel=clamp(stress+(person.moneyPressure??0)>65?2:random()<0.5?-2:1);
+    person.stressLevel=clamp(stress+((person.moneyPressure??0)>65?2:random()<0.5?-2:1));
     if(random()<0.12){const goals=['made progress towards their goal to '+(person.ambition??'build a better life'),'had a setback while trying to '+(person.ambition??'move forward'),'changed their plans after speaking with a friend'];person.memories.unshift(goals[Math.floor(random()*goals.length)]+'.');}
     person.memories=person.memories.slice(0,30);
   }
@@ -537,7 +537,6 @@ function simulateIndependentLives(state: GameState, random: () => number): LifeE
       ['Misunderstanding',`I heard something you said and I am not sure I understood what you meant.`],
     ];
     const reason=reasons[Math.floor(random()*reasons.length)];
-    if(person.relationshipStage==='Stranger'&&reason[0]==='Invitation')return events;
     const incoming:PhoneMessage={id:id(),from:person.name,to:state.character.name,text:reason[1],week:state.week,year:state.year,incoming:true,topic:reason[0]};
     state.phoneMessages.unshift(incoming);
     person.memories.unshift('They reached out to you about '+reason[0].toLowerCase()+'.');
