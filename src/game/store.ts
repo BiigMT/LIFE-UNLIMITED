@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { CharacterSetup, GameState, LifeAction } from './types'
-import { advanceWeek, createNewLife, performWeeklyAction, resolveLifeScenario } from './engine'
+import { advanceWeek, createNewLife, performWeeklyAction, resolveLifeScenario, sendPhoneMessage, startPhoneCall, finishPhoneCall } from './engine'
 import { deleteLife, loadLives, saveLife } from './database'
 
 interface GameStore {
@@ -12,6 +12,9 @@ interface GameStore {
   nextWeek: () => Promise<void>
   continueLife: (id: string) => Promise<void>
   resolveScenario: (choiceId: string) => Promise<void>
+  sendMessage: (contact:string,topic:string,text:string)=>Promise<void>
+  callContact: (contact:string)=>Promise<void>
+  finishCall: (callId:string)=>Promise<void>
   removeLife: (id: string) => Promise<void>
 }
 
@@ -41,6 +44,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
     await saveLife(game)
     await get().refreshSaves()
   },
+  sendMessage: async (contact,topic,text) => { const current=get().game;if(!current)return;const game=sendPhoneMessage(current,contact,topic,text);set({game});await saveLife(game) },
+  callContact: async (contact) => { const current=get().game;if(!current)return;const game=startPhoneCall(current,contact);set({game});await saveLife(game) },
+  finishCall: async (callId) => { const current=get().game;if(!current)return;const game=finishPhoneCall(current,callId);set({game});await saveLife(game) },
   resolveScenario: async (choiceId) => {
     const current = get().game
     if (!current?.pendingScenario) return
