@@ -63,7 +63,7 @@ export default function ZambiaTravel({game,onBuy}:{game:GameState;onBuy:(route:Z
   const options=useMemo(()=>ZAMBIA_ROUTES.filter(r=>r.from===game.character.city&&r.mode===mode),[game.character.city,mode])
   const selected=options.find(r=>r.to===destination)
   const current=ZAMBIA_CITIES.find(c=>c.name===game.character.city)
-  const points=ZAMBIA_CITIES.map(c=>({x:8+c.x*7.8,y:8+c.y*4.7,...c}))
+  const points=ZAMBIA_CITIES.map(c=>({x:20+c.x*2.65,y:20+c.y*4.7,...c}))
   const outline='20,20 160,20 190,55 230,45 270,75 280,130 260,180 280,235 245,285 220,360 175,440 115,470 80,440 60,380 30,350 40,300 15,250 25,190 10,135'
   return <section className="zambia-travel">
     <div className="feed-heading"><h2>Travel across Zambia</h2><span>INTERCITY NETWORK</span></div>
