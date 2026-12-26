@@ -41,9 +41,24 @@ function choicesForWeek(_week: number): WeeklyChoice[] {
 export function createNewLife(setup: CharacterSetup, now = Date.now()): GameState {
   const stats: LifeStats = { health: 78, energy: 75, mood: 65, fitness: 55, stress: 35, reputation: 3, education: 38, music: 8, football: 8, acting: 0, social: 18 }
   const personality: PersonalityTraits = { confidence: 42, discipline: 48, intelligence: 52, creativity: 55, socialSkills: 42, patience: 45, ambition: 68, kindness: 55, riskTaking: 40, responsibility: 48 }
+  // The town exists before the player arrives. Nobody starts as a romantic partner.
   const relationships = [
-    ...(setup.relationshipStatus === 'dating' ? [{ id: id(), name: 'Deborah', role: 'Girlfriend', closeness: 68, trust: 62, status: 'Together · around 2 years', notes: 'A meaningful relationship that needs time, communication and mutual effort.', memories: ['Together for around two years at the start of this story.'] }] : []),
-    { id: id(), name: 'Bernard (Young Latel)', role: 'Best friend · fellow rapper', closeness: 75, trust: 70, status: 'Close friends', notes: 'An upcoming rapper with ambitions of his own. Friendship and music collaboration may overlap.', memories: ['Best friends and fellow upcoming rappers.'] },
+    { id:id(), name:'Bernard (Young Latel)', role:'Friend · aspiring rapper', closeness:68, trust:64, status:'Close friend', notes:'An ambitious local rapper with his own plans, contacts and problems.', memories:['You have known each other for a while.'] ,occupation:'Independent rapper',location:setup.city,personality:'ambitious, funny, sometimes competitive',mood:'Focused',relationshipStage:'Friend'},
+    { id:id(), name:'Deborah', role:'Classmate', closeness:18, trust:20, status:'Someone from college', notes:'You recognise each other from campus. You have not built a close connection yet.', memories:['You have crossed paths around campus.'],occupation:'EET student',location:'Kabwe Institute of Technology',personality:'thoughtful, independent, sometimes reserved',mood:'Neutral',relationshipStage:'Acquaintance'},
+    { id:id(), name:'Chanda Mwila', role:'Classmate', closeness:24, trust:22, status:'Course mate', notes:'Often busy with assignments and family responsibilities.', memories:[],occupation:'EET student',location:'Kabwe Institute of Technology',personality:'practical, direct, hardworking',mood:'Busy',relationshipStage:'Acquaintance'},
+    { id:id(), name:'Moses Phiri', role:'Classmate', closeness:20, trust:18, status:'Course mate', notes:'Likes football and jokes around, but takes exams seriously.', memories:[],occupation:'Engineering student',location:'Kabwe Institute of Technology',personality:'outgoing, playful, competitive',mood:'Cheerful',relationshipStage:'Acquaintance'},
+    { id:id(), name:'Ruth Banda', role:'Classmate', closeness:16, trust:18, status:'Course mate', notes:'Quiet in class and interested in building a career.', memories:[],occupation:'Student',location:'Kabwe Institute of Technology',personality:'observant, patient, ambitious',mood:'Neutral',relationshipStage:'Acquaintance'},
+    { id:id(), name:'Kelvin Zulu', role:'Neighbour', closeness:22, trust:20, status:'Familiar face', notes:'Knows people around the neighbourhood and hears about local work.', memories:[],occupation:'Shop assistant',location:setup.city,personality:'sociable, street-smart, opportunistic',mood:'Relaxed',relationshipStage:'Acquaintance'},
+    { id:id(), name:'Tasha Lungu', role:'Local creative', closeness:12, trust:15, status:'Seen around town', notes:'Photographs events and knows several upcoming artists.', memories:[],occupation:'Photographer',location:setup.city,personality:'creative, curious, outspoken',mood:'Inspired',relationshipStage:'Stranger'},
+    { id:id(), name:'Zed Plug', role:'Upcoming artist', closeness:14, trust:12, status:'Music scene contact', notes:'Trying to build a name in the local music scene. Competition and collaboration are both possible.', memories:[],occupation:'Rapper',location:setup.city,personality:'confident, competitive, restless',mood:'Focused',relationshipStage:'Stranger'},
+    { id:id(), name:'Mwaka Tembo', role:'Producer', closeness:10, trust:10, status:'Industry contact', notes:'Produces music from a small home studio and is selective about clients.', memories:[],occupation:'Music producer',location:setup.city,personality:'quiet, business-minded, perfectionist',mood:'Busy',relationshipStage:'Stranger'},
+    { id:id(), name:'Coach Bwalya', role:'Football coach', closeness:8, trust:10, status:'Local sports contact', notes:'Runs community training sessions and expects discipline.', memories:[],occupation:'Football coach',location:setup.city,personality:'disciplined, demanding, fair',mood:'Focused',relationshipStage:'Stranger'},
+    { id:id(), name:'Mr. Chileshe', role:'Lecturer', closeness:12, trust:15, status:'College lecturer', notes:'Notices attendance and effort more than big promises.', memories:[],occupation:'Lecturer',location:'Kabwe Institute of Technology',personality:'strict, fair, observant',mood:'Busy',relationshipStage:'Acquaintance'},
+    { id:id(), name:'Leya Musonda', role:'Neighbour', closeness:10, trust:12, status:'Familiar face', notes:'Balances work and caring for younger relatives.', memories:[],occupation:'Salon apprentice',location:setup.city,personality:'warm, cautious, humorous',mood:'Neutral',relationshipStage:'Stranger'},
+    { id:id(), name:'Patrick Sakala', role:'Local footballer', closeness:15, trust:14, status:'Seen at the pitch', notes:'Wants a chance at a better club and trains most evenings.', memories:[],occupation:'Amateur footballer',location:setup.city,personality:'competitive, loyal, impatient',mood:'Determined',relationshipStage:'Stranger'},
+    { id:id(), name:'Grace Phiri', role:'Community organiser', closeness:8, trust:12, status:'Community contact', notes:'Helps organise events and sometimes connects people to opportunities.', memories:[],occupation:'Community volunteer',location:setup.city,personality:'helpful, organised, firm',mood:'Busy',relationshipStage:'Stranger'},
+    { id:id(), name:'Andrew Kunda', role:'Part-time worker', closeness:12, trust:12, status:'Neighbourhood contact', notes:'Looks for side jobs and knows how difficult money can get.', memories:[],occupation:'Casual worker',location:setup.city,personality:'funny, anxious, resourceful',mood:'Tired',relationshipStage:'Stranger'},
+    { id:id(), name:'Natasha Phiri', role:'Student', closeness:10, trust:12, status:'Campus acquaintance', notes:'Enjoys social events and is building her own circle.', memories:[],occupation:'Student',location:'Kabwe Institute of Technology',personality:'social, expressive, impulsive',mood:'Cheerful',relationshipStage:'Stranger'},
   ]
   const event: LifeEvent = { id: id(), week: 1, year: 2027, category: 'Life', title: 'An ordinary beginning', description: `A new week begins in ${setup.city}. You are an EET student with limited money, an independent music identity and no guaranteed career path. The future is open, but opportunities will have to be earned.`, impact: 'No automatic job, admission, contract, fame or wealth.' }
   return {
@@ -79,7 +94,7 @@ function changeTrait(traits: PersonalityTraits, key: keyof PersonalityTraits, am
 
 function applyCrossSystemConsequences(state: GameState, action: LifeAction, random: () => number): string[] {
   const notes: string[] = []
-  const deborah = state.relationships.find(person => person.name === 'Deborah')
+  const deborah = state.relationships.find(person => person.name === 'Deborah' && person.relationshipStage === 'Dating')
   const careerFocused = ['music_practice','music_record','music_release','music_network','music_deal','football_training','football_trial','football_match','acting_practice','acting_audition','acting_role','casual_work','business_manage'].includes(action)
 
   // Education is a real commitment: choosing other priorities can mean missed classes.
@@ -366,7 +381,7 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
       break
     }
     case 'spend_time_deborah': {
-      const deborah = next.relationships.find(r => r.name === 'Deborah')
+      const deborah = next.relationships.find(r => r.name === 'Deborah' && r.relationshipStage === 'Dating')
       if (!deborah) {
         event = addEvent(next, 'Relationships', 'A quiet week', 'You are not currently in a relationship. You chose to focus on your own routine this week.', 'No romantic relationship change.')
       } else {
@@ -423,7 +438,7 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
 
 function simulateIndependentLives(state: GameState, random: () => number): LifeEvent[] {
   const events: LifeEvent[] = []
-  const deborah = state.relationships.find(person => person.name === 'Deborah')
+  const deborah = state.relationships.find(person => person.name === 'Deborah' && person.relationshipStage === 'Dating')
   const bernard = state.relationships.find(person => person.name.startsWith('Bernard'))
   const lastPlayerFocus = state.events.find(event => ['Music','Football','Acting','Education','Relationships','Family','Work','Business'].includes(event.category))?.category
 
@@ -487,21 +502,23 @@ export function sendPhoneMessage(state:GameState,contact:string,topic:string,tex
  const outgoing:PhoneMessage={id:id(),from:next.character.name,to:contact,text:clean,week:next.week,year:next.year,incoming:false,topic};
  next.phoneMessages.unshift(outgoing);
  const person=next.relationships.find(p=>p.name===contact||p.name.startsWith(contact));
- const reply=pickReply(contact,topic,clean,next.week+(next.phoneMessages.length*3));
+ const previous=next.phoneMessages.filter(m=>m.from===contact||m.to===contact).slice(0,8).map(m=>m.text).join(' ');
+ const reply=pickReply(contact,topic,clean+' '+previous+' '+(person?.memories.slice(0,4).join(' ')??''),next.week+(next.phoneMessages.length*3));
  next.phoneMessages.unshift({id:id(),from:contact,to:next.character.name,text:reply,week:next.week,year:next.year,incoming:true,topic});
- if(person){person.memories.unshift('You talked about '+topic+': '+clean.slice(0,100));person.memories=person.memories.slice(0,30);if(topic==='Love & relationships'||topic==='Apology & serious talk'){person.closeness=clamp(person.closeness+(clean.length>15?1:0));person.trust=clamp(person.trust+1)}}
+ if(person){person.lastInteractionWeek=next.week;person.mood=topic==='Apology & serious talk'?'Thoughtful':topic==='Love & relationships'?'Curious':person.mood;person.memories.unshift('You talked about '+topic+': '+clean.slice(0,100));person.memories=person.memories.slice(0,30);if(topic==='Love & relationships'||topic==='Apology & serious talk'){person.closeness=clamp(person.closeness+(clean.length>15?1:0));person.trust=clamp(person.trust+1)}
+ if(/you never|leave me alone|you are fake|don't care|hate you/i.test(clean)){person.closeness=clamp(person.closeness-5);person.trust=clamp(person.trust-7);person.mood='Upset';person.memories.unshift('You sent a hurtful message. They have not forgotten it.')} else if(/sorry|my mistake|i appreciate|thank you/i.test(clean)){person.trust=clamp(person.trust+2);person.mood='Reassured'}}
  next.npcMemoryLog.unshift('Week '+next.week+': '+contact+' and '+next.character.name+' exchanged messages about '+topic+'.');
  return next
 }
 export function startPhoneCall(state:GameState,contact:string):GameState{
- const next=structuredClone(state);const person=next.relationships.find(p=>p.name===contact||p.name.startsWith(contact));const topic=person?.role==='Girlfriend'?'relationship check-in':person?.role.includes('rapper')?'music and plans':'a catch-up';
+ const next=structuredClone(state);const person=next.relationships.find(p=>p.name===contact||p.name.startsWith(contact));const topic=person?.occupation?.toLowerCase().includes('rapper')?'music and plans':person?.role==='Classmate'?'college and life':'a catch-up';
  const call:PhoneCall={id:id(),contact,reason:topic,week:next.week,year:next.year,incoming:false,active:true,transcript:[{speaker:contact,text:contact+' is calling...'}]};next.phoneCalls.unshift(call);return next
 }
 export function finishPhoneCall(state:GameState,callId:string):GameState{
  const next=structuredClone(state);const call=next.phoneCalls.find(c=>c.id===callId);if(!call)return state;
- call.transcript.push({speaker:call.contact,text:call.contact==='Deborah'?'I just wanted to hear how you are doing. We have not really talked properly.':'I was checking in. A lot has been happening this week.'});
+ call.transcript.push({speaker:call.contact,text:'I wanted to check in. A lot has been happening in my life this week.'});
  call.transcript.push({speaker:next.character.name,text:'I hear you. Tell me what has been happening.'});
- call.transcript.push({speaker:call.contact,text:call.contact==='Deborah'?'I will tell you. I just want us to keep communicating.':'I will send you the details when I get a chance.'});
+ call.transcript.push({speaker:call.contact,text:'Anyway, I should get going. Let us catch up again soon.'});
  call.active=false;const person=next.relationships.find(p=>p.name===call.contact||p.name.startsWith(call.contact));if(person){person.memories.unshift('Had a phone conversation during week '+next.week+'.');person.closeness=clamp(person.closeness+1)}return next
 }
 export function advanceWeek(state: GameState, random = Math.random): GameState {
@@ -518,7 +535,7 @@ export function advanceWeek(state: GameState, random = Math.random): GameState {
   const worldAuthors=[['Zed Plug','@zedplug','X'],['Kabwe Music Hub','@kabwe_music','Instagram'],['Mwaka Vibes','@mwakavibes','TikTok'],['Copperbelt Football','@copperbeltball','Facebook'],['Lelo Updates','@leloupdates','X']]
   const worldTopics=[['New music is dropping this weekend. Who is actually listening to local artists?','Music'],['People only notice you when something starts trending. Support upcoming talent early.','Music'],['Big local derby coming up. The whole town is talking about it.','Football'],['Some friendships change when people start chasing different dreams.','Relationships'],['Anyone know a reliable weekend gig around town?','Work'],['Kabwe creatives should organise more events. There is talent here.','Community'],['Not every quiet season means you are failing. Keep building.','Motivation']]
   if(random()<0.78){const author=worldAuthors[Math.floor(random()*worldAuthors.length)];const post=worldTopics[Math.floor(random()*worldTopics.length)];next.worldSocialPosts.unshift({id:id(),author:author[0],handle:author[1],platform:author[2],text:post[0],week:next.week,year:next.year,likes:Math.floor(8+random()*500),comments:Math.floor(random()*45),topic:post[1]});next.worldSocialPosts=next.worldSocialPosts.slice(0,100)}
-  if(random()<0.13){const contacts=next.relationships.filter(p=>p.role==='Girlfriend'||p.role.includes('rapper'));if(contacts.length){const caller=contacts[Math.floor(random()*contacts.length)];next.phoneCalls.unshift({id:id(),contact:caller.name,reason:'Wanted to check in',week:next.week,year:next.year,incoming:true,active:true,transcript:[{speaker:caller.name,text:caller.name+' is calling you. They wanted to talk about their week.'}]})}}
+  if(random()<0.13){const contacts=next.relationships.filter(p=>p.relationshipStage!=='Stranger'||p.closeness>=10);if(contacts.length){const caller=contacts[Math.floor(random()*contacts.length)];next.phoneCalls.unshift({id:id(),contact:caller.name,reason:'Wanted to check in',week:next.week,year:next.year,incoming:true,active:true,transcript:[{speaker:caller.name,text:caller.name+' is calling you. They wanted to talk about their week.'}]})}}
   // Ongoing commitments and career progression happen even when the player chooses another focus.
   if (next.footballCareer.contractWeeks > 0) {
     next.footballCareer.contractWeeks -= 1
