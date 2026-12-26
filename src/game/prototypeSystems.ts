@@ -86,7 +86,8 @@ export function advanceWorldSystems(state:GameState,minutes:number):GameState {
   if(next.worldTravel){
     const left=next.worldTravel.remainingMinutes-remaining
     if(left<=0){
-      next.worldLocation=next.worldTravel.destination
+      const destination=next.worldTravel.destination
+      if(['Mwinilunga','Solwezi','Kasama','Mpulungu','Mansa','Nakonde','Chipata','Lundazi','Petauke','Mongu','Lusaka','Kabwe','Kapiri Mposhi','Ndola','Kitwe','Chingola','Livingstone','Choma','Mazabuka','Kafue','Kalumbila','Mfuwe','Mufulira','Luanshya'].includes(destination)) { next.character={...next.character,city:destination}; next.worldLocation='Home' } else next.worldLocation=destination
       const fare=next.worldTravel.paidFare
       next.finances={...next.finances,cash:Math.max(0,next.finances.cash-fare),expensesThisWeek:next.finances.expensesThisWeek+fare}
       next.events=[{id:'travel-'+Date.now(),week:next.week,year:next.year,category:'World',title:'You arrived at '+next.worldLocation,description:'Your journey is over. The city is moving around you.',impact:'Location changed.'},...next.events].slice(0,100)
