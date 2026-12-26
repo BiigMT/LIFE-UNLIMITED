@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { advanceWeek, advanceYear, createNewLife, performWeeklyAction } from './engine'
+import { advanceWeek, advanceYear, createNewLife, performWeeklyAction, resolveLifeScenario } from './engine'
 import type { CharacterSetup } from './types'
 
 const setup: CharacterSetup = {
@@ -50,6 +50,21 @@ describe('weekly life simulation', () => {
     expect(next.ageWeeks).toBe(52)
     expect(next.actionsThisWeek).toBe(0)
     expect(next.events[0].title).toBe('Year 2028 begins')
+  })
+
+
+  it('creates a story decision during age-up and applies the chosen consequence', () => {
+    const game = createNewLife(setup)
+    const acted = performWeeklyAction(game, 'rest', () => 0.99)
+    const aged = advanceYear(acted, () => 0.01)
+    expect(aged.pendingScenario).not.toBeNull()
+    const before = aged.relationships.find(person => person.name === 'Deborah')!
+    const resolved = resolveLifeScenario(aged, 'listen')
+    const after = resolved.relationships.find(person => person.name === 'Deborah')!
+    expect(resolved.pendingScenario).toBeNull()
+    expect(after.closeness).toBe(before.closeness + 5)
+    expect(after.trust).toBe(before.trust + 5)
+    expect(resolved.events[0].title).toBe('You listened to Deborah')
   })
 
   it('tracks weekly income from temporary work', () => {
