@@ -13,7 +13,8 @@ const choices: WeeklyChoice[] = [
   { id: 'football_training', title: '⚽ Train football', description: 'Improve fitness and technique. Selection is never guaranteed.', category: 'Football' },
   { id: 'football_trial', title: '🏟 Attend a football trial', description: 'Try to earn a place at a local club or academy.', category: 'Football' },
   { id: 'football_match', title: '🥅 Play a football match', description: 'Compete if you have a team or arrange a local fixture.', category: 'Football' },
-  { id: 'football_contract', title: '📝 Negotiate a club contract', description: 'Discuss terms if a club has shown serious interest.', category: 'Football' },\n  { id: 'football_transfer', title: '🔁 Consider a club transfer', description: 'Review a transfer offer if another club has approached you.', category: 'Football' },
+  { id: 'football_contract', title: '📝 Negotiate a club contract', description: 'Discuss terms if a club has shown serious interest.', category: 'Football' },
+  { id: 'football_transfer', title: '🔁 Consider a club transfer', description: 'Review a transfer offer if another club has approached you.', category: 'Football' },
   { id: 'acting_practice', title: '🎬 Practise acting', description: 'Work on scenes, voice and screen presence.', category: 'Acting' },
   { id: 'acting_audition', title: '🎭 Attend an audition', description: 'Try for a commercial, local production or film role.', category: 'Acting' },
   { id: 'acting_role', title: '🎥 Work on a role', description: 'Take part in a production if you have secured a role.', category: 'Acting' },
@@ -178,7 +179,8 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
         const goals = score > 125 && random() < 0.35 ? 1 : 0
         const assists = score > 115 && random() < 0.25 ? 1 : 0
         next.footballCareer.goals += goals; next.footballCareer.assists += assists
-        if (next.footballCareer.matches >= 2 && next.footballCareer.transferOffers.length === 0 && random() < 0.14) next.footballCareer.transferOffers.push('Neighbouring district amateur club')\n        const injury = random() < 0.045
+        if (next.footballCareer.matches >= 2 && next.footballCareer.transferOffers.length === 0 && random() < 0.14) next.footballCareer.transferOffers.push('Neighbouring district amateur club')
+        const injury = random() < 0.045
         if (injury) { next.footballCareer.injuries += 1; next.footballCareer.fitnessStatus = 'Recovering from a knock'; next.stats.health = clamp(next.stats.health - 4) }
         event = addEvent(next, 'Football', injury ? 'A match injury' : 'Local match report', `You played for ${next.footballCareer.club}. ${goals ? 'You scored.' : 'You did not score.'} ${assists ? 'You created a goal.' : ''} ${injury ? 'A knock forced you off and needs rest.' : 'The coach will judge your overall contribution.'}`, `Matches ${next.footballCareer.matches}; goals ${next.footballCareer.goals}; assists ${next.footballCareer.assists}.`)
       }
@@ -187,6 +189,19 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
     case 'football_contract': {
       if (!next.footballCareer.club || next.footballCareer.contractWeeks <= 0) event = addEvent(next, 'Football', 'No contract to negotiate', 'You need a club to show interest before a contract discussion makes sense.', 'No contract signed.')
       else { next.footballCareer.contractWeeks = 26; next.footballCareer.wage = Math.max(0, Math.round(100 + next.stats.football * 2)); event = addEvent(next, 'Football', 'A modest amateur agreement', `You agreed to a short local arrangement with ${next.footballCareer.club}. It is not a professional contract.`, `Potential match wage K${next.footballCareer.wage}; subject to selection.`) }
+      break
+    }
+    case 'football_transfer': {
+      if (next.footballCareer.transferOffers.length === 0) event = addEvent(next, 'Football', 'No transfer approach yet', 'No other club has made a serious approach. Keep performing and building your reputation.', 'No transfer made.')
+      else {
+        const newClub = next.footballCareer.transferOffers.shift()!
+        const oldClub = next.footballCareer.club
+        next.footballCareer.club = newClub
+        next.footballCareer.transferHistory.unshift(`${oldClub} → ${newClub}`)
+        next.footballCareer.division = 'Local amateur'
+        next.footballCareer.contractWeeks = 8
+        event = addEvent(next, 'Football', 'A move to another club', `You accepted a move from ${oldClub} to ${newClub}. A new environment means you must earn the coach's trust again.`, 'Club changed; selection is not guaranteed.')
+      }
       break
     }
     case 'acting_audition': {
