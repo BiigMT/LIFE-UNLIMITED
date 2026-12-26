@@ -24,7 +24,6 @@ describe('weekly life simulation', () => {
 
   it('runs weekly routines and independent NPC-to-NPC relationships', () => {
     const game=createNewLife(setup)
-    const before=game.relationships.find(person=>person.ambition)!.memories.length
     const next=advanceWeek(performWeeklyAction(game,'rest',()=>0.99),()=>0.3)
     expect(next.relationships.length).toBeGreaterThanOrEqual(60)
     expect(next.relationships.some(person=>person.currentActivity)).toBe(true)
