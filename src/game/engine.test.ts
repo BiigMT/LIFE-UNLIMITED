@@ -56,6 +56,22 @@ describe('weekly life simulation', () => {
     expect(resolved.events[0].title).toBe('You listened to Deborah')
   })
 
+  it('lets friends and the wider world act independently during the week', () => {
+    const game = createNewLife(setup)
+    const acted = performWeeklyAction(game, 'rest', () => 0.99)
+    const next = advanceWeek(acted, () => 0)
+    expect(next.events.some(event => event.category === 'People' && event.title === 'A message from Deborah')).toBe(true)
+    expect(next.events.some(event => event.category === 'World' && event.title.includes('Bernard'))).toBe(true)
+    expect(next.relationships.find(person => person.name.startsWith('Bernard'))!.memories.length).toBeGreaterThan(1)
+  })
+
+  it('does not force a major decision scenario every week', () => {
+    const game = createNewLife(setup)
+    const acted = performWeeklyAction(game, 'rest', () => 0.99)
+    const next = advanceWeek(acted, () => 0.99)
+    expect(next.pendingScenario).toBeNull()
+  })
+
   it('tracks weekly income from temporary work', () => {
     const game = createNewLife(setup)
     const next = performWeeklyAction(game, 'casual_work', () => 0.1)
