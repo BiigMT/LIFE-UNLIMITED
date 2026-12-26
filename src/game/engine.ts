@@ -60,11 +60,27 @@ export function createNewLife(setup: CharacterSetup, now = Date.now()): GameStat
     { id:id(), name:'Andrew Kunda', role:'Part-time worker', closeness:12, trust:12, status:'Neighbourhood contact', notes:'Looks for side jobs and knows how difficult money can get.', memories:[],occupation:'Casual worker',location:setup.city,personality:'funny, anxious, resourceful',mood:'Tired',relationshipStage:'Stranger'},
     { id:id(), name:'Natasha Phiri', role:'Student', closeness:10, trust:12, status:'Campus acquaintance', notes:'Enjoys social events and is building her own circle.', memories:[],occupation:'Student',location:'Kabwe Institute of Technology',personality:'social, expressive, impulsive',mood:'Cheerful',relationshipStage:'Stranger'},
   ]
+  const extraFirst=['Aiden','Blessing','Chisomo','Doreen','Emmanuel','Faith','Gift','Harrison','Ireen','Joseph','Kondwani','Loveness','Mwila','Nchimunya','Oliver','Precious','Queen','Ronald','Sampa','Thandiwe','Umuti','Violet','Wesley','Xavier','Yamikani','Zanele','Benson','Choolwe','Dalitso','Esther'];
+  const extraLast=['Banda','Phiri','Zulu','Mwansa','Chibwe','Mumba','Tembo','Sakala','Lungu','Chileshe','Mulenga','Nkole','Mwewa','Kunda','Bwalya'];
+  const occupations=['Student','Shop assistant','Mechanic apprentice','Nurse','Teacher','Footballer','Rapper','Music producer','Photographer','Entrepreneur','Security guard','Hair stylist','Delivery rider','Office assistant','Journalist'];
+  const ambitions=['finish college','start a business','become a recognised artist','support their family','earn a football contract','move to Lusaka','build a stable career','find love','save for a vehicle','become financially independent'];
+  const personalities=['quiet and observant','outgoing and funny','ambitious but impatient','kind but guarded','competitive and proud','creative and curious','reliable and practical','charming but unreliable','shy until comfortable','confident and outspoken'];
+  const activities=['attend classes','work a shift','practise their craft','meet a friend','handle family responsibilities','rest at home','look for opportunities','train or exercise'];
+  const generatedPeople=[];
+  for(let n=0;n<60;n++){
+    const first=extraFirst[n%extraFirst.length],last=extraLast[(n*7+Math.floor(n/extraFirst.length))%extraLast.length];
+    const name=first+' '+last;
+    if(relationships.some(p=>p.name===name))continue;
+    const occupation=occupations[(n*3)%occupations.length];
+    generatedPeople.push({id:id(),name,role:occupation,closeness:3+(n%12),trust:5+(n%10),status:'Not yet acquainted',notes:'A resident of the wider town with their own routine and personal goals.',memories:[],occupation,location:n%4===0?'Kabwe Institute of Technology':setup.city,personality:personalities[(n*7)%personalities.length],mood:['Neutral','Busy','Hopeful','Tired','Cheerful'][n%5],relationshipStage:'Stranger',ambition:ambitions[(n*3)%ambitions.length],schedule:[activities[n%activities.length],activities[(n+2)%activities.length],activities[(n+5)%activities.length]],currentActivity:activities[n%activities.length],stressLevel:15+(n*11)%70,moneyPressure:(n*13)%80,socialStanding:10+(n*9)%70,partnerId:null});
+  }
+  relationships.push(...generatedPeople);
   const event: LifeEvent = { id: id(), week: 1, year: 2027, category: 'Life', title: 'An ordinary beginning', description: `A new week begins in ${setup.city}. You are an EET student with limited money, an independent music identity and no guaranteed career path. The future is open, but opportunities will have to be earned.`, impact: 'No automatic job, admission, contract, fame or wealth.' }
   return {
     id: id(), character: setup, stats, personality,
     finances: { cash: Math.min(setup.startingMoney, 120), bank: Math.max(0, setup.startingMoney - 120), incomeThisWeek: 0, expensesThisWeek: 0, debt: 0, savings: 0, investments: 0, assets: ['Personal phone', 'Everyday clothing'] },
     relationships,
+    npcConnections: relationships.slice(0,15).flatMap((person,index)=>index===0?[]:[{from:person.id,to:relationships[(index*7+3)%relationships.length].id,type:index%3===0?'Friend':index%3===1?'Colleague':'Acquaintance',strength:20+(index*9)%65,history:[]}]),
     education: { institution: setup.educationStatus === 'eet_student' ? 'Kabwe Institute of Technology' : 'Not currently enrolled', programme: setup.educationStatus === 'eet_student' ? 'Electrical Engineering Technology (EET)' : 'Undecided', status: setup.educationStatus === 'eet_student' ? 'studying' : 'not_enrolled', attendance: 72, gradeAverage: 55, assignments: 0, examReadiness: 35, stress: 35 },
     careers: [
       { field: 'music', level: 'Independent beginner', active: false, experience: 0, income: 0, reputation: 2 },
@@ -473,6 +489,39 @@ function simulateIndependentLives(state: GameState, random: () => number): LifeE
     bernard.memories = bernard.memories.slice(0, 30)
   }
 
+  // A small town simulation: residents follow routines, pursue goals and affect one another.
+  const residents=state.relationships.filter(person=>person.ambition||person.schedule);
+  for(const person of residents){
+    const routine=person.schedule??['work','socialise','rest'];
+    person.currentActivity=routine[Math.floor(random()*routine.length)];
+    if(person.currentActivity.includes('class')||person.occupation==='Student'){
+      if(random()<0.55)person.memories.unshift('Attended classes and worked on their studies.');
+    } else if(person.currentActivity.includes('work')||person.currentActivity.includes('shift')){
+      if(random()<0.6){person.moneyPressure=clamp((person.moneyPressure??30)-3);person.memories.unshift('Completed a work shift and earned some income.');}
+    } else if(person.currentActivity.includes('friend')||person.currentActivity.includes('meet')){
+      person.socialStanding=clamp((person.socialStanding??20)+1);person.memories.unshift('Spent time with people in their circle.');
+    }
+    const stress=person.stressLevel??25;
+    person.stressLevel=clamp(stress+(person.moneyPressure??0)>65?2:random()<0.5?-2:1);
+    if(random()<0.12){const goals=['made progress towards their goal to '+(person.ambition??'build a better life'),'had a setback while trying to '+(person.ambition??'move forward'),'changed their plans after speaking with a friend'];person.memories.unshift(goals[Math.floor(random()*goals.length)]+'.');}
+    person.memories=person.memories.slice(0,30);
+  }
+  const links=state.npcConnections??[];
+  for(let n=0;n<Math.min(links.length,24);n++){
+    const link=links[Math.floor(random()*links.length)];
+    const a=state.relationships.find(p=>p.id===link.from),b=state.relationships.find(p=>p.id===link.to);
+    if(!a||!b)continue;
+    if(random()<0.16){
+      const moments=['caught up after a busy week','disagreed about money and plans','shared news about a new opportunity','made plans to meet up','introduced each other to someone new','had a misunderstanding and needed space'];
+      const moment=moments[Math.floor(random()*moments.length)];
+      link.history.unshift('Week '+state.week+': '+a.name+' and '+b.name+' '+moment+'.');
+      link.history=link.history.slice(0,20);
+      if(moment.includes('disagreed')||moment.includes('misunderstanding'))link.strength=clamp(link.strength-2);
+      else link.strength=clamp(link.strength+1);
+      a.memories.unshift(b.name+' '+moment+'.');b.memories.unshift(a.name+' '+moment+'.');
+      if(random()<0.035)events.push(addEvent(state,'World',a.name+' and '+b.name+' had a disagreement',a.name+' and '+b.name+' '+moment+'.','NPC relationships changed without your involvement.'));
+    }
+  }
   // NPCs have independent routines and may contact the player without being prompted.
   const availablePeople=state.relationships.filter(person=>person.relationshipStage!=='Stranger'||person.closeness>=10);
   if(availablePeople.length&&random()<0.38){
@@ -488,6 +537,7 @@ function simulateIndependentLives(state: GameState, random: () => number): LifeE
       ['Misunderstanding',`I heard something you said and I am not sure I understood what you meant.`],
     ];
     const reason=reasons[Math.floor(random()*reasons.length)];
+    if(person.relationshipStage==='Stranger'&&reason[0]==='Invitation')return events;
     const incoming:PhoneMessage={id:id(),from:person.name,to:state.character.name,text:reason[1],week:state.week,year:state.year,incoming:true,topic:reason[0]};
     state.phoneMessages.unshift(incoming);
     person.memories.unshift('They reached out to you about '+reason[0].toLowerCase()+'.');
