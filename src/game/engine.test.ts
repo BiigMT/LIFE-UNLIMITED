@@ -10,7 +10,8 @@ const setup: CharacterSetup = {
 describe('weekly life simulation', () => {
   it('starts with education and relationships but no predetermined career', () => {
     const game = createNewLife(setup, 100)
-    expect(game.character.age).toBe(20)\n    expect(game.weeklyChoices).toHaveLength(5)
+    expect(game.character.age).toBe(20)
+    expect(game.weeklyChoices).toHaveLength(5)
     expect(game.education.institution).toBe('Kabwe Institute of Technology')
     expect(game.relationships.some(r => r.name === 'Deborah')).toBe(true)
     expect(game.relationships.some(r => r.name.startsWith('Bernard'))).toBe(true)
