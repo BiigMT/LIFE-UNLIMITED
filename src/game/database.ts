@@ -36,7 +36,8 @@ function migrateLegacySave(row: Record<string, unknown>): GameState {
     businesses: saved.businesses ?? [], properties: saved.properties ?? [], vehicles: saved.vehicles ?? [],
     travelHistory: saved.travelHistory ?? [], socialPosts: saved.socialPosts ?? [], npcMemoryLog: saved.npcMemoryLog ?? [], phoneMessages:saved.phoneMessages??[], phoneCalls:saved.phoneCalls??[], worldSocialPosts:saved.worldSocialPosts??[],
     weeklyChoices: saved.weeklyChoices && saved.weeklyChoices.length >= 20 ? saved.weeklyChoices : migrated.weeklyChoices,
-    relationships: (saved.relationships ?? migrated.relationships).map(person => ({ ...person, memories: person.memories ?? [] })),
+    relationships: (saved.relationships ?? migrated.relationships).map(person => ({ ...person, memories: person.memories ?? [], schedule: person.schedule ?? [], stressLevel: person.stressLevel ?? 25, moneyPressure: person.moneyPressure ?? 20, socialStanding: person.socialStanding ?? 10 })),
+    npcConnections: saved.npcConnections ?? migrated.npcConnections ?? [],
   }
   result.updatedAt = Number(row.updatedAt ?? Date.now())
   return result
