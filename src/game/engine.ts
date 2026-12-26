@@ -1,4 +1,4 @@
-import type { CharacterSetup, GameState, LifeAction, LifeEvent, LifeStats, PersonalityTraits, WeeklyChoice, LifeScenario } from './types'
+import type { CharacterSetup, GameState, LifeAction, LifeEvent, LifeStats, PersonalityTraits, WeeklyChoice, LifeScenario, PhoneMessage, PhoneCall, WorldSocialPost } from './types'
 
 const clamp = (value: number, min = 0, max = 100) => Math.max(min, Math.min(max, value))
 const id = () => crypto.randomUUID()
@@ -62,7 +62,7 @@ export function createNewLife(setup: CharacterSetup, now = Date.now()): GameStat
     musicIndustry: { studioSkill: 4, catalogue: [], demos: [], label: 'Independent', dealOffer: '', rival: '', industryReputation: 2, lastReleaseWeek: 0, disputes: [] },
     footballCareer: { club: '', division: 'Unattached', position: 'Forward / flexible', contractWeeks: 0, wage: 0, trialInvites: [], transferOffers: [], transferHistory: [], matches: 0, goals: 0, assists: 0, injuries: 0, fitnessStatus: 'Fit', agent: '' },
     actingCareer: { credits: [], auditions: 0, roles: 0, classes: 0, agent: '', currentProduction: '', totalEarnings: 0, reviews: [] },
-    businesses: [], properties: [], vehicles: [], travelHistory: [], socialPosts: [], npcMemoryLog: [],
+    businesses: [], properties: [], vehicles: [], travelHistory: [], socialPosts: [], npcMemoryLog: [], phoneMessages: [], phoneCalls: [], worldSocialPosts: [],
     followers: 720, week: 1, year: 2027, ageWeeks: 0, actionsThisWeek: 0, weeklyChoices: choicesForWeek(1),
     events: [event], pendingScenario: null, achievements: ['Started EET studies', 'Released independent music'], createdAt: now, updatedAt: now,
   }
@@ -471,6 +471,39 @@ function simulateIndependentLives(state: GameState, random: () => number): LifeE
   return events
 }
 
+
+const topicReplies: Record<string, string[]> = {
+  'How are you?': ['I am okay, just been handling a lot lately. You?', 'Honestly, today has been long 😅 but I am good.', 'I am alright. What made you check on me?', 'Not bad. Just taking things one day at a time.', 'I have been meaning to talk to you actually.'],
+  'Love & relationships': ['I think we should be honest with each other, even when it is uncomfortable.', 'You know I care about you. I just want us to understand each other.', 'That is something I have been thinking about too.', 'Can we talk properly when we both have time?', 'I do not want us to keep misunderstanding each other.'],
+  'Music & dreams': ['Keep going. You have something different, but consistency matters.', 'I heard people talking about your new track. It is getting around.', 'The scene is competitive right now. Do not rush a deal.', 'You should link up with that producer I mentioned.', 'I have been working on something too. Let me send you a demo.'],
+  'School & work': ['How are your classes going? You sounded stressed last time.', 'There is an opportunity going around. I will forward the details.', 'You cannot neglect school completely. Keep your options open.', 'I know it is a lot balancing everything. Just take it step by step.', 'Did you finish that assignment you were worried about?'],
+  'Plans & hanging out': ['I might be free this weekend. Let me confirm.', 'That sounds good. Where were you thinking?', 'I have a few things to sort out first, but I will let you know.', 'We should do something simple. It has been a while.', 'Let us plan it properly instead of cancelling again.'],
+  'Apology & serious talk': ['Thank you for saying that. I needed to hear it.', 'I appreciate the apology, but I also need to see things change.', 'I am not ready to talk about everything yet. Give me a little time.', 'I hear you. I do not want us to keep going in circles.', 'Can we speak calmly? I do not want another argument.'],
+  'Random conversation': ['😂 You are funny. Anyway, what have you been up to?', 'That reminds me of something that happened today.', 'Wait, seriously? Tell me more.', 'I was just thinking about that the other day.', 'You always bring up the most random things.'],
+}
+const pickReply=(name:string,topic:string,text:string,week:number)=>{const bank=topicReplies[topic]??topicReplies['Random conversation'];const seed=[...name+topic+text+week].reduce((n,c)=>n+c.charCodeAt(0),0);const openers=['Hey,','Hmm,','Honestly,','😂','You know,'];const endings=['',' I hope that makes sense.',' Anyway, tell me what you think.',' I have been meaning to say that.'];return openers[seed%openers.length]+' '+bank[seed%bank.length]+endings[Math.floor(seed/7)%endings.length]}
+export function sendPhoneMessage(state:GameState,contact:string,topic:string,text:string):GameState{
+ const next=structuredClone(state);const clean=text.trim();if(!clean)return state;
+ const outgoing:PhoneMessage={id:id(),from:next.character.name,to:contact,text:clean,week:next.week,year:next.year,incoming:false,topic};
+ next.phoneMessages.unshift(outgoing);
+ const person=next.relationships.find(p=>p.name===contact||p.name.startsWith(contact));
+ const reply=pickReply(contact,topic,clean,next.week+(next.phoneMessages.length*3));
+ next.phoneMessages.unshift({id:id(),from:contact,to:next.character.name,text:reply,week:next.week,year:next.year,incoming:true,topic});
+ if(person){person.memories.unshift('You talked about '+topic+': '+clean.slice(0,100));person.memories=person.memories.slice(0,30);if(topic==='Love & relationships'||topic==='Apology & serious talk'){person.closeness=clamp(person.closeness+(clean.length>15?1:0));person.trust=clamp(person.trust+1)}}
+ next.npcMemoryLog.unshift('Week '+next.week+': '+contact+' and '+next.character.name+' exchanged messages about '+topic+'.');
+ return next
+}
+export function startPhoneCall(state:GameState,contact:string):GameState{
+ const next=structuredClone(state);const person=next.relationships.find(p=>p.name===contact||p.name.startsWith(contact));const topic=person?.role==='Girlfriend'?'relationship check-in':person?.role.includes('rapper')?'music and plans':'a catch-up';
+ const call:PhoneCall={id:id(),contact,reason:topic,week:next.week,year:next.year,incoming:false,active:true,transcript:[{speaker:contact,text:contact+' is calling...'}]};next.phoneCalls.unshift(call);return next
+}
+export function finishPhoneCall(state:GameState,callId:string):GameState{
+ const next=structuredClone(state);const call=next.phoneCalls.find(c=>c.id===callId);if(!call)return state;
+ call.transcript.push({speaker:call.contact,text:call.contact==='Deborah'?'I just wanted to hear how you are doing. We have not really talked properly.':'I was checking in. A lot has been happening this week.'});
+ call.transcript.push({speaker:next.character.name,text:'I hear you. Tell me what has been happening.'});
+ call.transcript.push({speaker:call.contact,text:call.contact==='Deborah'?'I will tell you. I just want us to keep communicating.':'I will send you the details when I get a chance.'});
+ call.active=false;const person=next.relationships.find(p=>p.name===call.contact||p.name.startsWith(call.contact));if(person){person.memories.unshift('Had a phone conversation during week '+next.week+'.');person.closeness=clamp(person.closeness+1)}return next
+}
 export function advanceWeek(state: GameState, random = Math.random): GameState {
   if (state.pendingScenario) return state
   const next = structuredClone(state)
@@ -482,6 +515,10 @@ export function advanceWeek(state: GameState, random = Math.random): GameState {
   next.stats.mood = clamp(next.stats.mood + 1)
   next.stats.stress = clamp(next.stats.stress - 2)
   const previousFocus = state.events[0]?.category || ''
+  const worldAuthors=[['Zed Plug','@zedplug','X'],['Kabwe Music Hub','@kabwe_music','Instagram'],['Mwaka Vibes','@mwakavibes','TikTok'],['Copperbelt Football','@copperbeltball','Facebook'],['Lelo Updates','@leloupdates','X']]
+  const worldTopics=[['New music is dropping this weekend. Who is actually listening to local artists?','Music'],['People only notice you when something starts trending. Support upcoming talent early.','Music'],['Big local derby coming up. The whole town is talking about it.','Football'],['Some friendships change when people start chasing different dreams.','Relationships'],['Anyone know a reliable weekend gig around town?','Work'],['Kabwe creatives should organise more events. There is talent here.','Community'],['Not every quiet season means you are failing. Keep building.','Motivation']]
+  if(random()<0.78){const author=worldAuthors[Math.floor(random()*worldAuthors.length)];const post=worldTopics[Math.floor(random()*worldTopics.length)];next.worldSocialPosts.unshift({id:id(),author:author[0],handle:author[1],platform:author[2],text:post[0],week:next.week,year:next.year,likes:Math.floor(8+random()*500),comments:Math.floor(random()*45),topic:post[1]});next.worldSocialPosts=next.worldSocialPosts.slice(0,100)}
+  if(random()<0.13){const contacts=next.relationships.filter(p=>p.role==='Girlfriend'||p.role.includes('rapper'));if(contacts.length){const caller=contacts[Math.floor(random()*contacts.length)];next.phoneCalls.unshift({id:id(),contact:caller.name,reason:'Wanted to check in',week:next.week,year:next.year,incoming:true,active:true,transcript:[{speaker:caller.name,text:caller.name+' is calling you. They wanted to talk about their week.'}]})}}
   // Ongoing commitments and career progression happen even when the player chooses another focus.
   if (next.footballCareer.contractWeeks > 0) {
     next.footballCareer.contractWeeks -= 1
