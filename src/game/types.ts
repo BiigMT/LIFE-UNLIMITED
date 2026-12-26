@@ -4,6 +4,7 @@ export type Aspiration = 'education' | 'music' | 'football' | 'business' | 'crea
 
 export interface CharacterSetup {
   name: string
+  city: string
   age: number
   startingMoney: number
   housing: Housing
