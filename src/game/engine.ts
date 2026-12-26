@@ -4,23 +4,40 @@ const clamp = (value: number, min = 0, max = 100) => Math.max(min, Math.min(max,
 const id = () => crypto.randomUUID()
 
 const choices: WeeklyChoice[] = [
-  { id: 'study', title: '🎓 Focus on EET studies', description: 'Attend to coursework, assignments and exam preparation.', category: 'Education' },
-  { id: 'music_practice', title: '🎤 Work on your music', description: 'Practise, write, record demos or build your independent artist profile.', category: 'Music' },
-  { id: 'football_training', title: '⚽ Train football', description: 'Work on fitness and technique. Selection is never guaranteed.', category: 'Football' },
-  { id: 'acting_practice', title: '🎬 Explore acting', description: 'Practise scenes, research auditions or look for beginner opportunities.', category: 'Acting' },
-  { id: 'casual_work', title: '💼 Look for paid work', description: 'Search for temporary work. You may be rejected or find nothing.', category: 'Work' },
-  { id: 'spend_time_deborah', title: '❤️ Make time for Deborah', description: 'Invest attention in your relationship and have an honest conversation.', category: 'Relationships' },
-  { id: 'meet_people', title: '🤝 Build connections', description: 'Meet people, follow leads and build social confidence.', category: 'Social' },
-  { id: 'rest', title: '🛌 Rest and reset', description: 'Recover energy and manage stress before taking on more.', category: 'Well-being' },
-  { id: 'family_time', title: '🏠 Check in with family', description: 'Spend time with family and respond to what is happening at home.', category: 'Family' },
+  { id: 'study', title: '🎓 Focus on EET studies', description: 'Attend coursework, assignments and exam preparation.', category: 'Education' },
+  { id: 'music_practice', title: '🎤 Practise and write music', description: 'Develop your sound and improve your craft.', category: 'Music' },
+  { id: 'music_record', title: '🎙 Record a demo', description: 'Pay for studio time and attempt a proper recording.', category: 'Music' },
+  { id: 'music_release', title: '💿 Release a song', description: 'Put a finished track out and see how listeners respond.', category: 'Music' },
+  { id: 'music_network', title: '🤝 Network in music', description: 'Meet producers, artists and promoters. Some may be unreliable.', category: 'Music' },
+  { id: 'music_deal', title: '📄 Explore a record deal', description: 'Review an industry offer if one exists; terms may be unfavourable.', category: 'Music' },
+  { id: 'football_training', title: '⚽ Train football', description: 'Improve fitness and technique. Selection is never guaranteed.', category: 'Football' },
+  { id: 'football_trial', title: '🏟 Attend a football trial', description: 'Try to earn a place at a local club or academy.', category: 'Football' },
+  { id: 'football_match', title: '🥅 Play a football match', description: 'Compete if you have a team or arrange a local fixture.', category: 'Football' },
+  { id: 'football_contract', title: '📝 Negotiate a club contract', description: 'Discuss terms if a club has shown serious interest.', category: 'Football' },
+  { id: 'acting_practice', title: '🎬 Practise acting', description: 'Work on scenes, voice and screen presence.', category: 'Acting' },
+  { id: 'acting_audition', title: '🎭 Attend an audition', description: 'Try for a commercial, local production or film role.', category: 'Acting' },
+  { id: 'acting_role', title: '🎥 Work on a role', description: 'Take part in a production if you have secured a role.', category: 'Acting' },
+  { id: 'casual_work', title: '💼 Look for paid work', description: 'Search for temporary work. Rejection is possible.', category: 'Work' },
+  { id: 'spend_time_deborah', title: '❤️ Make time for Deborah', description: 'Invest attention in your relationship and communicate.', category: 'Relationships' },
+  { id: 'meet_people', title: '🫱🏽‍🫲🏾 Build connections', description: 'Meet people and follow up on promising leads.', category: 'Social' },
+  { id: 'family_time', title: '🏠 Check in with family', description: 'Spend time with family and respond to responsibilities.', category: 'Family' },
+  { id: 'rest', title: '🛌 Rest and recover', description: 'Recover energy and manage stress.', category: 'Well-being' },
+  { id: 'business_start', title: '🏪 Explore a small business', description: 'Research or start a modest venture if you can afford it.', category: 'Business' },
+  { id: 'business_manage', title: '📊 Manage your business', description: 'Run an existing venture and handle its costs.', category: 'Business' },
+  { id: 'property_invest', title: '🏠 Explore property', description: 'Consider a property investment only if your finances allow it.', category: 'Assets' },
+  { id: 'vehicle_buy', title: '🚗 Buy or maintain a vehicle', description: 'Consider transport costs, purchase price and upkeep.', category: 'Assets' },
+  { id: 'travel', title: '🚌 Travel somewhere', description: 'Take a trip, meet people or explore another city.', category: 'Travel' },
+  { id: 'social_post', title: '📱 Post on social media', description: 'Share your work or life update. Reactions are unpredictable.', category: 'Social' },
 ]
 
 function choicesForWeek(week: number): WeeklyChoice[] {
   const rotations: LifeAction[][] = [
-    ['study', 'music_practice', 'football_training', 'spend_time_deborah', 'casual_work'],
-    ['study', 'acting_practice', 'meet_people', 'rest', 'family_time'],
-    ['study', 'music_practice', 'casual_work', 'meet_people', 'rest'],
-    ['football_training', 'acting_practice', 'spend_time_deborah', 'family_time', 'casual_work'],
+    ['study', 'music_record', 'football_trial', 'spend_time_deborah', 'casual_work'],
+    ['study', 'acting_audition', 'music_practice', 'meet_people', 'rest'],
+    ['football_training', 'music_release', 'business_start', 'family_time', 'social_post'],
+    ['study', 'football_match', 'acting_practice', 'travel', 'casual_work'],
+    ['music_network', 'acting_role', 'business_manage', 'property_invest', 'rest'],
+    ['football_contract', 'music_deal', 'vehicle_buy', 'spend_time_deborah', 'social_post'],
   ]
   const selected = rotations[(week - 1) % rotations.length]
   return choices.filter(choice => selected.includes(choice.id))
@@ -30,8 +47,8 @@ export function createNewLife(setup: CharacterSetup, now = Date.now()): GameStat
   const stats: LifeStats = { health: 78, energy: 75, mood: 65, fitness: 55, stress: 35, reputation: 3, education: 38, music: 8, football: 8, acting: 0, social: 18 }
   const personality: PersonalityTraits = { confidence: 42, discipline: 48, intelligence: 52, creativity: 55, socialSkills: 42, patience: 45, ambition: 68, kindness: 55, riskTaking: 40, responsibility: 48 }
   const relationships = [
-    ...(setup.relationshipStatus === 'dating' ? [{ id: id(), name: 'Deborah', role: 'Girlfriend', closeness: 68, trust: 62, status: 'Together · around 2 years', notes: 'A meaningful relationship that needs time, communication and mutual effort.' }] : []),
-    { id: id(), name: 'Bernard (Young Latel)', role: 'Best friend · fellow rapper', closeness: 75, trust: 70, status: 'Close friends', notes: 'An upcoming rapper with ambitions of his own. Friendship and music collaboration may overlap.' },
+    ...(setup.relationshipStatus === 'dating' ? [{ id: id(), name: 'Deborah', role: 'Girlfriend', closeness: 68, trust: 62, status: 'Together · around 2 years', notes: 'A meaningful relationship that needs time, communication and mutual effort.', memories: ['Together for around two years at the start of this story.'] }] : []),
+    { id: id(), name: 'Bernard (Young Latel)', role: 'Best friend · fellow rapper', closeness: 75, trust: 70, status: 'Close friends', notes: 'An upcoming rapper with ambitions of his own. Friendship and music collaboration may overlap.', memories: ['Best friends and fellow upcoming rappers.'] },
   ]
   const event: LifeEvent = { id: id(), week: 1, year: 2027, category: 'Life', title: 'An ordinary beginning', description: `A new week begins in ${setup.city}. You are an EET student with limited money, an independent music identity and no guaranteed career path. The future is open, but opportunities will have to be earned.`, impact: 'No automatic job, admission, contract, fame or wealth.' }
   return {
@@ -47,6 +64,10 @@ export function createNewLife(setup: CharacterSetup, now = Date.now()): GameStat
       { field: 'employment', level: 'Not employed', active: false, experience: 0, income: 0, reputation: 0 },
       { field: 'business', level: 'No business', active: false, experience: 0, income: 0, reputation: 0 },
     ],
+    musicIndustry: { studioSkill: 4, catalogue: [], demos: [], label: 'Independent', dealOffer: '', rival: '', industryReputation: 2, lastReleaseWeek: 0, disputes: [] },
+    footballCareer: { club: '', division: 'Unattached', position: 'Forward / flexible', contractWeeks: 0, wage: 0, trialInvites: [], matches: 0, goals: 0, assists: 0, injuries: 0, fitnessStatus: 'Fit', agent: '' },
+    actingCareer: { credits: [], auditions: 0, roles: 0, classes: 0, agent: '', currentProduction: '', totalEarnings: 0, reviews: [] },
+    businesses: [], properties: [], vehicles: [], travelHistory: [], socialPosts: [], npcMemoryLog: [],
     followers: 720, week: 1, year: 2027, ageWeeks: 0, actionsThisWeek: 0, weeklyChoices: choicesForWeek(1),
     events: [event], achievements: ['Started EET studies', 'Released independent music'], createdAt: now, updatedAt: now,
   }
@@ -91,6 +112,130 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
       const chance = random() < (hard ? 0.035 : 0.07)
       if (chance) next.followers += Math.round(3 + random() * 12)
       event = addEvent(next, 'Music', chance ? 'A small audience notices' : 'Work behind the scenes', chance ? 'A short clip or demo reached a few new listeners. It is a small signal, not a breakthrough.' : 'You wrote, rehearsed or refined your sound. No studio deal or viral moment appeared this week.', chance ? 'Music skill +2. A few followers gained.' : 'Music skill +2. No income earned.')
+      break
+    }
+    case 'music_record': {
+      const cost = 180
+      if (next.finances.cash + next.finances.bank < cost) {
+        event = addEvent(next, 'Music', 'Studio time is out of reach', 'You contacted a studio but could not afford the session. You will need to save, negotiate a cheaper rate or find a collaborator.', 'No recording made. Money unchanged.')
+      } else {
+        const fromCash = Math.min(next.finances.cash, cost); next.finances.cash -= fromCash; next.finances.bank -= cost - fromCash
+        next.stats.music = clamp(next.stats.music + 1); next.musicIndustry.studioSkill = clamp(next.musicIndustry.studioSkill + 2)
+        const demo = `Demo W${next.week}-${next.year}`; next.musicIndustry.demos.push(demo)
+        event = addEvent(next, 'Music', 'A demo has been recorded', 'You paid for a basic studio session. The recording still needs mixing and promotion before it is ready for release.', `Studio cost -K${cost}. Demo saved: ${demo}.`)
+      }
+      break
+    }
+    case 'music_release': {
+      if (next.musicIndustry.demos.length === 0) {
+        event = addEvent(next, 'Music', 'Nothing ready to release', 'You do not have a recorded demo in your catalogue yet. A release needs a finished recording.', 'No release or royalties.')
+      } else {
+        const demo = next.musicIndustry.demos.shift()!
+        const streams = Math.max(0, Math.round(20 + next.followers * (0.08 + random() * 0.2) + next.stats.music * 3))
+        const release = { title: demo, type: 'single' as const, week: next.week, year: next.year, streams, royaltyRate: 0.0007, totalRoyalties: 0 }
+        next.musicIndustry.catalogue.unshift(release); next.musicIndustry.lastReleaseWeek = next.week
+        const earned = Math.floor(streams * release.royaltyRate)
+        release.totalRoyalties += earned; next.finances.cash += earned; next.finances.incomeThisWeek += earned
+        if (random() < 0.12) { next.musicIndustry.rival = 'A local independent rapper'; next.events.unshift(addEvent(next, 'Music industry', 'A local rival takes notice', 'Another upcoming artist has started competing for the same small performance slots and online attention.', 'Industry competition increased.')) }
+        event = addEvent(next, 'Music', 'Independent single released', `You released ${demo}. It reached ${streams} estimated streams. A small release is not a breakthrough, and audience growth takes time.`, `Estimated royalties K${earned}. Catalogue now has ${next.musicIndustry.catalogue.length} release(s).`)
+      }
+      break
+    }
+    case 'music_network': {
+      const success = random() < (next.stats.social + next.stats.music) / 250
+      if (success) {
+        next.musicIndustry.industryReputation = clamp(next.musicIndustry.industryReputation + 2)
+        event = addEvent(next, 'Music', 'A producer connection', 'A local producer exchanged contacts and asked to hear your demos. This is a lead, not a promise of a hit.', 'Industry reputation +2.')
+      } else event = addEvent(next, 'Music', 'A quiet networking attempt', 'You met people but no useful collaboration came from it this time.', 'No career change.')
+      break
+    }
+    case 'music_deal': {
+      if (!next.musicIndustry.dealOffer) {
+        event = addEvent(next, 'Music', 'No formal deal on the table', 'You have not built enough industry leverage to attract a credible record deal. Keep developing your catalogue and audience.', 'No contract signed.')
+      } else if (random() < 0.45) {
+        next.musicIndustry.label = next.musicIndustry.dealOffer; next.musicIndustry.dealOffer = ''
+        event = addEvent(next, 'Music', 'A recording agreement signed', `You accepted an agreement with ${next.musicIndustry.label}. The contract may include obligations and a share of future income.`, 'Label status changed. Read every future clause carefully.')
+      } else event = addEvent(next, 'Music', 'You rejected the terms', 'You decided the proposed terms were not worth accepting. The opportunity may not return.', 'Remain independent.')
+      break
+    }
+    case 'football_trial': {
+      const chance = Math.min(0.55, 0.08 + next.stats.football / 180 + next.stats.fitness / 250)
+      const passed = random() < chance
+      if (passed) {
+        const club = ['Kabwe local side', 'Central Province development team', 'Community football club'][Math.floor(random() * 3)]
+        next.footballCareer.trialInvites.push(club); next.footballCareer.club = club; next.footballCareer.division = 'Local amateur'; next.footballCareer.contractWeeks = 4
+        next.careers.find(x => x.field === 'football')!.active = true
+        event = addEvent(next, 'Football', 'A local club offers a trial place', `Your performance earned a short opportunity with ${club}. You still need to prove you can compete consistently.`, 'Short trial place; no professional wage guaranteed.')
+      } else event = addEvent(next, 'Football', 'Trial rejection', 'The coaches thanked you but did not select you. Your current level was not enough for their needs. Ask for feedback and keep training.', 'No club place. Confidence may be tested.')
+      break
+    }
+    case 'football_match': {
+      if (!next.footballCareer.club) event = addEvent(next, 'Football', 'No team fixture available', 'You are not registered with a team yet. Find a local side or earn a trial before expecting organised matches.', 'No match played.')
+      else {
+        next.footballCareer.matches += 1
+        const score = next.stats.football + next.stats.fitness + random() * 30
+        const goals = score > 125 && random() < 0.35 ? 1 : 0
+        const assists = score > 115 && random() < 0.25 ? 1 : 0
+        next.footballCareer.goals += goals; next.footballCareer.assists += assists
+        const injury = random() < 0.045
+        if (injury) { next.footballCareer.injuries += 1; next.footballCareer.fitnessStatus = 'Recovering from a knock'; next.stats.health = clamp(next.stats.health - 4) }
+        event = addEvent(next, 'Football', injury ? 'A match injury' : 'Local match report', `You played for ${next.footballCareer.club}. ${goals ? 'You scored.' : 'You did not score.'} ${assists ? 'You created a goal.' : ''} ${injury ? 'A knock forced you off and needs rest.' : 'The coach will judge your overall contribution.'}`, `Matches ${next.footballCareer.matches}; goals ${next.footballCareer.goals}; assists ${next.footballCareer.assists}.`)
+      }
+      break
+    }
+    case 'football_contract': {
+      if (!next.footballCareer.club || next.footballCareer.contractWeeks <= 0) event = addEvent(next, 'Football', 'No contract to negotiate', 'You need a club to show interest before a contract discussion makes sense.', 'No contract signed.')
+      else { next.footballCareer.contractWeeks = 26; next.footballCareer.wage = Math.max(0, Math.round(100 + next.stats.football * 2)); event = addEvent(next, 'Football', 'A modest amateur agreement', `You agreed to a short local arrangement with ${next.footballCareer.club}. It is not a professional contract.`, `Potential match wage K${next.footballCareer.wage}; subject to selection.`) }
+      break
+    }
+    case 'acting_audition': {
+      next.actingCareer.auditions += 1
+      const success = random() < Math.min(0.38, 0.04 + next.stats.acting / 220 + next.personality.confidence / 300)
+      if (success) { const role = ['background performer', 'small speaking role', 'local advert role'][Math.floor(random() * 3)]; next.actingCareer.credits.push(role); next.actingCareer.roles += 1; next.actingCareer.currentProduction = role }
+      event = addEvent(next, 'Acting', success ? 'A small acting role secured' : 'Audition rejection', success ? `You were offered a ${next.actingCareer.currentProduction}. The pay and exposure are modest, but it becomes your first credit.` : 'The casting team chose someone else. Rejection is normal, and feedback may be limited.', success ? 'First screen credit added.' : 'No role or payment.')
+      break
+    }
+    case 'acting_role': {
+      if (!next.actingCareer.currentProduction) event = addEvent(next, 'Acting', 'No production booked', 'You do not currently have a role to work on. Look for auditions and build your skills.', 'No acting income.')
+      else { const pay = Math.round(100 + random() * 350); next.actingCareer.totalEarnings += pay; next.finances.cash += pay; next.finances.incomeThisWeek += pay; next.actingCareer.currentProduction = ''; event = addEvent(next, 'Acting', 'Production work completed', 'You completed a small production commitment. Payment was modest and future work is not guaranteed.', `Acting earnings +K${pay}.`) }
+      break
+    }
+    case 'business_start': {
+      const cost = 500
+      if (next.finances.cash + next.finances.bank < cost) event = addEvent(next, 'Business', 'Insufficient start-up capital', 'You researched a small phone-accessories or food-resale venture, but K500 is not available for stock and basic setup.', 'No business opened.')
+      else { const fromCash = Math.min(next.finances.cash, cost); next.finances.cash -= fromCash; next.finances.bank -= cost-fromCash; const name = ['Small accessories stall','Weekend food resale','Digital services side hustle'][Math.floor(random()*3)]; next.businesses.push({name,type:'Micro business',weeklyRevenue:0,weeklyCosts:35,reputation:5,owned:true}); event = addEvent(next,'Business','A small venture begins',`You invested K${cost} to start ${name}. Customers are not guaranteed and operating costs continue.`,'Start-up capital -K500.') }
+      break
+    }
+    case 'business_manage': {
+      const business = next.businesses.find(b=>b.owned)
+      if (!business) event = addEvent(next,'Business','No business to manage','You do not own a business yet. Research and save before starting one.','No business income.')
+      else { const revenue = Math.round(random()*160); business.weeklyRevenue=revenue; const profit=revenue-business.weeklyCosts; next.finances.cash += profit; next.finances.incomeThisWeek += Math.max(0,profit); next.finances.expensesThisWeek += business.weeklyCosts; event=addEvent(next,'Business','Weekly business trading',`${business.name} generated K${revenue} revenue against K${business.weeklyCosts} running costs.`,`Net result K${profit}.`) }
+      break
+    }
+    case 'property_invest': {
+      const cost=12000
+      if(next.finances.cash+next.finances.bank<cost) event=addEvent(next,'Property','Property is beyond reach','A modest property purchase requires far more capital than you currently have. Avoid borrowing recklessly.','No property purchased.')
+      else { const fromCash=Math.min(next.finances.cash,cost);next.finances.cash-=fromCash;next.finances.bank-=cost-fromCash;next.properties.push({name:'Starter plot / small property',type:'Residential plot',value:cost,weeklyRent:0,owned:true});next.finances.assets.push('Starter property');event=addEvent(next,'Property','Property asset purchased','You bought a modest property asset. It ties up capital and may need future maintenance.','Cash and bank reduced by K12,000.') }
+      break
+    }
+    case 'vehicle_buy': {
+      const cost=18000
+      if(next.finances.cash+next.finances.bank<cost) event=addEvent(next,'Transport','Vehicle purchase not affordable','A used vehicle and its transfer costs are beyond your current available funds. A vehicle also has fuel, repairs and insurance costs.','No vehicle purchased.')
+      else {const fromCash=Math.min(next.finances.cash,cost);next.finances.cash-=fromCash;next.finances.bank-=cost-fromCash;next.vehicles.push({name:'Used compact car',value:cost,weeklyRunningCost:180,owned:true});next.finances.assets.push('Used compact car');event=addEvent(next,'Transport','A used vehicle purchased','You bought a used car. Running costs will be charged each week.','Purchase cost K18,000.') }
+      break
+    }
+    case 'travel': {
+      const destinations=['Lusaka','Ndola','Kitwe','Livingstone','Chipata']
+      const destination=destinations[Math.floor(random()*destinations.length)]
+      const cost=180+Math.round(random()*180)
+      if(next.finances.cash+next.finances.bank<cost) event=addEvent(next,'Travel','Trip postponed','You checked transport costs but cannot comfortably afford the trip this week.','No travel taken.')
+      else {const fromCash=Math.min(next.finances.cash,cost);next.finances.cash-=fromCash;next.finances.bank-=cost-fromCash;next.travelHistory.unshift(destination);event=addEvent(next,'Travel',`A trip to ${destination}`,`You travelled from ${next.character.city} to ${destination}. It gave you a change of scene, but it used money that could have gone to other priorities.`,`Travel cost K${cost}.`)}
+      break
+    }
+    case 'social_post': {
+      const likes=Math.round(next.followers*(0.015+random()*0.06));const comments=Math.round(likes*(0.02+random()*0.06));const gained=random()<0.08?Math.round(1+random()*25):0
+      next.followers+=gained;next.socialPosts.unshift({text:`A life update from ${next.character.stageName||next.character.name}`,week:next.week,year:next.year,likes,comments,followersGained:gained})
+      event=addEvent(next,'Social media','A post goes live',`Your post received ${likes} likes and ${comments} comments. ${gained? `You gained ${gained} followers.`:'It did not spread beyond your usual audience.'}`,'Online attention is not the same as income.')
       break
     }
     case 'football_training': {
@@ -163,6 +308,10 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
       break
     }
   }
+  if (action === 'spend_time_deborah') {
+    const deborah = next.relationships.find(r => r.name === 'Deborah')
+    if (deborah) { deborah.memories.unshift(`Week ${next.week}: you made time for her.`); next.npcMemoryLog.unshift(`Deborah remembers the conversation in week ${next.week}.`) }
+  }
   next.events.unshift(event)
   next.updatedAt = Date.now()
   return next
@@ -177,6 +326,9 @@ export function advanceWeek(state: GameState, random = Math.random): GameState {
   next.stats.energy = clamp(next.stats.energy + 13)
   next.stats.mood = clamp(next.stats.mood + 1)
   next.stats.stress = clamp(next.stats.stress - 2)
+  for (const vehicle of next.vehicles) { if (vehicle.owned) { const cost = vehicle.weeklyRunningCost; const paid = Math.min(next.finances.cash, cost); next.finances.cash -= paid; next.finances.debt += cost - paid } }
+  for (const property of next.properties) { if (property.owned && property.weeklyRent > 0) { next.finances.cash += property.weeklyRent; next.finances.incomeThisWeek += property.weeklyRent } }
+  for (const release of next.musicIndustry.catalogue) { const royalties = Math.floor(release.streams * (0.0001 + random() * 0.0008)); release.totalRoyalties += royalties; next.finances.cash += royalties; next.finances.incomeThisWeek += royalties }
   const age = next.character.age + Math.floor(next.ageWeeks / 52)
   const rent = next.character.housing === 'family_home' ? 0 : next.character.housing === 'shared_room' ? 160 : 300
   const living = next.character.difficulty === 'hardcore' ? 1.15 : 1
