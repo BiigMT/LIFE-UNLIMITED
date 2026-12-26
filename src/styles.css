@@ -13,3 +13,95 @@
 .stats-panel .info-panel+.info-panel{margin-top:8px}
 .action-card:disabled{cursor:not-allowed}
 @media(max-width:420px){.career-tags{gap:5px}.career-tags span{font-size:8px}.info-panel{padding:13px}}
+
+
+/* Story-driven life simulator interface */
+.bitlife-shell{width:min(100%,720px);margin:0 auto;padding:18px 16px 48px}
+.bitlife-topbar{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 18px;border-bottom:1px solid var(--line)}
+.year-chip{background:#20343b;color:var(--cyan);padding:8px 13px;border-radius:9px;font-weight:800;font-size:13px}
+.life-identity{padding:22px 18px;margin:16px 0 12px;background:linear-gradient(135deg,#1d343b,#17242c);border:1px solid #30434a;border-radius:18px}
+.identity-kicker,.small-kicker{font-size:9px;letter-spacing:1.7px;color:var(--cyan);font-weight:800}
+.identity-main{display:flex;align-items:center;gap:13px;margin:15px 0}
+.avatar-circle,.person-avatar{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--cyan);color:#102128;font-size:23px;font-weight:900;flex:none}
+.identity-main h1{font:700 24px 'Space Grotesk';margin:0 0 4px;letter-spacing:-.6px}
+.identity-main p{margin:0;color:#aebdc0;font-size:12px}
+.identity-facts{display:flex;flex-wrap:wrap;gap:8px 15px;color:#c4d0d2;font-size:11px;padding-top:13px;border-top:1px solid #34474e}
+.life-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+.life-stat{padding:11px 12px;border:1px solid var(--line);background:#17232b;border-radius:11px}
+.life-stat:last-child{grid-column:span 2}
+.life-stat-top{display:flex;justify-content:space-between;gap:8px;font-size:11px;margin-bottom:8px;color:#dce6e7}
+.life-stat-top b{color:#fff;font-variant-numeric:tabular-nums}
+.life-meter,.relationship-bars i{display:block;height:6px;border-radius:20px;background:#34434a;overflow:hidden}
+.life-meter i,.relationship-bars em{display:block;height:100%;background:var(--cyan);border-radius:20px}
+.life-meter i.reverse{background:#e5a35c}
+.life-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;background:#111d24;border:1px solid var(--line);border-radius:13px;position:sticky;top:0;z-index:5}
+.life-tab{border:0;border-radius:9px;padding:10px 3px;background:transparent;color:#9eafb3;font-size:11px;font-weight:700}
+.life-tab span{display:block;font-size:17px;margin-bottom:3px}
+.life-tab.active{background:#254047;color:#eafafa}
+.tab-content{padding-top:15px}
+.year-choice-panel,.latest-story,.person-bitlife-card,.career-bitlife-card,.money-summary{background:#17252d;border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:13px}
+.year-choice-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.year-choice-heading h2,.tab-intro h2,.feed-heading h2{font:700 19px 'Space Grotesk';margin:5px 0 0}
+.choice-count{font-size:18px;font-weight:900;color:var(--cyan);background:#203b40;border-radius:10px;padding:8px 11px}
+.choice-progress{height:5px;background:#34434a;border-radius:9px;margin:14px 0 10px;overflow:hidden}
+.choice-progress i{display:block;height:100%;background:var(--cyan);border-radius:9px}
+.muted-copy,.tab-intro p{font-size:12px;line-height:1.6;color:#a7b7bb;margin:0 0 13px}
+.bitlife-actions{display:grid;gap:8px}
+.bitlife-action{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:12px;border:1px solid #30424a;border-radius:11px;background:#111e25;color:#eff6f6}
+.bitlife-action:disabled{opacity:.38}
+.bitlife-action-icon{width:36px;height:36px;display:grid;place-items:center;background:#233a41;border-radius:9px;font-size:19px;flex:none}
+.bitlife-action-copy{min-width:0;flex:1}
+.bitlife-action-copy b,.bitlife-action-copy small{display:block}
+.bitlife-action-copy b{font-size:12px;margin-bottom:4px}
+.bitlife-action-copy small{font-size:10px;line-height:1.4;color:#9aadb1}
+.action-chevron{font-size:23px;color:var(--cyan)}
+.custom-action-bitlife{border-top:1px solid var(--line);margin-top:15px;padding-top:3px}
+.secondary-button{margin-top:9px;width:100%;border:1px solid #4c7778;border-radius:10px;padding:12px;background:#1d373b;color:#dffffb;font-weight:800;font-size:11px;letter-spacing:.6px}
+.secondary-button:disabled{opacity:.35}
+.latest-story{border-color:#477276;background:linear-gradient(145deg,#1b3439,#17252d)}
+.story-label,.feed-heading>span{font-size:9px;font-weight:900;letter-spacing:1.5px;color:var(--cyan)}
+.story-category{font-size:10px;color:#9fb1b5;margin-top:12px}
+.latest-story h3{font:700 18px 'Space Grotesk';margin:6px 0}
+.latest-story p{font-size:12px;line-height:1.65;color:#c4d0d2;margin:0 0 9px}
+.latest-story small,.feed-body small{font-size:10px;color:#91a5a9;line-height:1.5}
+.life-feed{padding:12px 3px}
+.feed-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.feed-event{display:flex;gap:12px;position:relative;padding:0 0 17px}
+.feed-event:not(:last-child):before{content:'';position:absolute;left:5px;top:13px;bottom:0;width:1px;background:#34474e}
+.feed-dot{width:11px;height:11px;border-radius:50%;background:var(--cyan);border:3px solid #25464a;flex:none;margin-top:3px;z-index:1}
+.feed-body{flex:1;min-width:0}
+.feed-meta{font-size:9px;color:var(--cyan);letter-spacing:.4px;margin-bottom:5px}
+.feed-body>b{font-size:13px}
+.feed-body p{font-size:11px;line-height:1.55;color:#aebdc0;margin:5px 0}
+.age-up-button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:17px 18px;border:0;border-radius:13px;background:var(--cyan);color:#102128;text-align:left}
+.age-up-button:disabled{opacity:.35}
+.age-up-button b,.age-up-button small{display:block}
+.age-up-button b{font-size:15px;letter-spacing:1px}
+.age-up-button small{font-size:10px;margin-top:4px;opacity:.8}
+.age-up-button strong{font-size:25px}
+.autosave-note{text-align:center;color:#7f9297;font-size:10px;margin:13px 0}
+.tab-intro{padding:8px 2px 14px}
+.tab-intro h2{font-size:22px;margin:6px 0}
+.person-bitlife-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.person-avatar{width:43px;height:43px;font-size:18px}
+.person-bitlife-head b,.person-bitlife-head small{display:block}
+.person-bitlife-head b{font-size:14px}
+.person-bitlife-head small{font-size:10px;color:#9fb0b4;margin-top:4px}
+.relationship-bars{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.relationship-bars span{font-size:10px;color:#a8b8bb}
+.relationship-bars b{float:right;font-size:10px}
+.relationship-bars i{margin-top:7px}
+.person-bitlife-card>p,.career-bitlife-card>p{font-size:11px;line-height:1.55;color:#aebdc0;margin:9px 0}
+.memory-line{display:block;font-size:10px;color:#9eb0b4;line-height:1.6;margin-top:5px}
+.career-bitlife-card h3{font:700 14px 'Space Grotesk';margin:0 0 12px}
+.career-bitlife-card>b{font-size:13px}
+.career-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.career-metrics span{padding:9px 7px;background:#101d24;border-radius:8px;font-size:9px;color:#9fb0b4}
+.career-metrics b{display:block;color:#e8f0f1;font-size:12px;margin-top:4px}
+.money-summary h2{font:800 30px 'Space Grotesk';margin:12px 0 2px;color:var(--cyan)}
+.money-summary>p{font-size:11px;color:#9fb0b4}
+.money-columns{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;border-top:1px solid var(--line);padding-top:13px;margin-top:12px}
+.money-columns span{font-size:9px;color:#9fb0b4}
+.money-columns b{display:block;font-size:12px;color:#edf5f5;margin-top:4px}
+.social-post-line{border-top:1px solid var(--line);padding-top:9px}
+@media(min-width:600px){.life-stats{grid-template-columns:repeat(5,minmax(0,1fr))}.life-stat:last-child{grid-column:auto}.life-tabs{top:8px}.bitlife-shell{padding-top:24px}}
