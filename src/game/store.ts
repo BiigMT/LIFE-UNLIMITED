@@ -18,6 +18,7 @@ interface GameStore {
   finishCall: (callId:string)=>Promise<void>
   removeLife: (id: string) => Promise<void>
   advanceWorld: (minutes?: number) => Promise<void>
+  setWorldLocation: (location: string) => Promise<void>
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
@@ -62,6 +63,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (game) set({ game })
   },
   advanceWorld: async (minutes = 60) => { const current=get().game;if(!current)return;const game=advanceLivingWorld(current,minutes);set({game});await saveLife(game) },
+  setWorldLocation: async (location) => { const current=get().game;if(!current)return;const game={...current,worldLocation:location,updatedAt:Date.now()};set({game});await saveLife(game) },
   removeLife: async (id) => {
     await deleteLife(id)
     if (get().game?.id === id) set({ game: null })
