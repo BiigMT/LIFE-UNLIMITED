@@ -9,7 +9,7 @@ const database = new Dexie('LifeUnlimitedDB') as Dexie & {
 database.version(1).stores({ saves: 'id, updatedAt' })
 
 function migrateLegacySave(row: Record<string, unknown>): GameState {
-  if (row.musicIndustry && row.footballCareer && row.actingCareer && row.businesses && row.socialPosts) return row as unknown as GameState
+  if (row.musicIndustry && row.footballCareer && row.footballCareer.transferOffers && row.actingCareer && row.businesses && row.socialPosts) return row as unknown as GameState
   const oldCharacter = (row.character ?? {}) as Record<string, unknown>
   const setup: CharacterSetup = {
     name: String(oldCharacter.name ?? 'Saved life'),
@@ -30,7 +30,7 @@ function migrateLegacySave(row: Record<string, unknown>): GameState {
   const saved = row as unknown as Partial<GameState>
   const result: GameState = { ...migrated, ...saved,
     musicIndustry: saved.musicIndustry ?? migrated.musicIndustry,
-    footballCareer: saved.footballCareer ?? migrated.footballCareer,
+    footballCareer: { ...migrated.footballCareer, ...(saved.footballCareer ?? {}), transferOffers: saved.footballCareer?.transferOffers ?? [], transferHistory: saved.footballCareer?.transferHistory ?? [] },
     actingCareer: saved.actingCareer ?? migrated.actingCareer,
     businesses: saved.businesses ?? [], properties: saved.properties ?? [], vehicles: saved.vehicles ?? [],
     travelHistory: saved.travelHistory ?? [], socialPosts: saved.socialPosts ?? [], npcMemoryLog: saved.npcMemoryLog ?? [],
