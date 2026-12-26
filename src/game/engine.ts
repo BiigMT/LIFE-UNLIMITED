@@ -469,8 +469,8 @@ export function advanceWeek(state: GameState, random = Math.random, chargeLiving
     next.finances.cash += net; next.finances.incomeThisWeek += Math.max(0, net); next.finances.expensesThisWeek += business.weeklyCosts
     business.weeklyRevenue = sales
   }
+  const age = next.character.age + Math.floor(next.ageWeeks / 52)
   if (chargeLivingCosts) {
-    const age = next.character.age + Math.floor(next.ageWeeks / 52)
     const rent = next.character.housing === 'family_home' ? 0 : next.character.housing === 'shared_room' ? 160 : 300
     const living = next.character.difficulty === 'hardcore' ? 1.15 : 1
     const weeklyCosts = Math.round((rent + 110) * living)
