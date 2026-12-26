@@ -38,7 +38,7 @@ function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => voi
 }
 
 function Dashboard() {
-  const { game, doAction, nextWeek } = useGameStore()
+  const { game, doAction, nextWeek, resolveScenario } = useGameStore()
   const [custom, setCustom] = useState('')
   const [tab, setTab] = useState<'life'|'people'|'career'|'money'>('life')
   if (!game) return null
@@ -74,12 +74,13 @@ function Dashboard() {
     </nav>
 
     {tab==='life'&&<div className="tab-content">
+      {game.pendingScenario&&<section className="scenario-card"><div className="story-label">A LIFE EVENT NEEDS YOUR RESPONSE</div><div className="story-category">{game.pendingScenario.source}</div><h2>{game.pendingScenario.title}</h2><p>{game.pendingScenario.description}</p><div className="scenario-options">{game.pendingScenario.choices.map(choice=><button type="button" key={choice.id} onClick={()=>void resolveScenario(choice.id)}><b>{choice.label}</b><small>{choice.detail}</small><span>›</span></button>)}</div></section>}
       <section className="year-choice-panel">
         <div className="year-choice-heading"><div><span className="small-kicker">YOUR STORY</span><h2>What will you do this year?</h2></div><span className="choice-count">{game.actionsThisWeek}/3</span></div>
         <div className="choice-progress"><i style={{width:`${game.actionsThisWeek/3*100}%`}}/></div>
         <p className="muted-copy">Make up to three important decisions before moving into the next year. Every choice has consequences.</p>
-        <div className="bitlife-actions">{game.weeklyChoices.map(choice=><button type="button" key={choice.id} className="bitlife-action" disabled={game.actionsThisWeek>=3} onClick={()=>void doAction(choice.id)}><span className="bitlife-action-icon">{choice.title.split(' ')[0]}</span><span className="bitlife-action-copy"><b>{choice.title.substring(choice.title.indexOf(' ')+1)}</b><small>{choice.description}</small></span><span className="action-chevron">›</span></button>)}</div>
-        <div className="custom-action-bitlife"><label className="field-label">Or do something else</label><textarea className="text-input" rows={2} value={custom} onChange={e=>setCustom(e.target.value)} placeholder="Tell the story what you want to do..."/><button type="button" className="secondary-button" disabled={game.actionsThisWeek>=3||!custom.trim()} onClick={()=>{void doAction('custom',custom);setCustom('')}}>MAKE IT HAPPEN</button></div>
+        <div className="bitlife-actions">{game.weeklyChoices.map(choice=><button type="button" key={choice.id} className="bitlife-action" disabled={game.actionsThisWeek>=3||!!game.pendingScenario} onClick={()=>void doAction(choice.id)}><span className="bitlife-action-icon">{choice.title.split(' ')[0]}</span><span className="bitlife-action-copy"><b>{choice.title.substring(choice.title.indexOf(' ')+1)}</b><small>{choice.description}</small></span><span className="action-chevron">›</span></button>)}</div>
+        <div className="custom-action-bitlife"><label className="field-label">Or do something else</label><textarea className="text-input" rows={2} value={custom} onChange={e=>setCustom(e.target.value)} placeholder="Tell the story what you want to do..."/><button type="button" className="secondary-button" disabled={game.actionsThisWeek>=3||!!game.pendingScenario||!custom.trim()} onClick={()=>{void doAction('custom',custom);setCustom('')}}>MAKE IT HAPPEN</button></div>
       </section>
 
       {latest&&<section className="latest-story"><div className="story-label">LATEST STORY</div><div className="story-category">{latest.category} · {latest.year}</div><h3>{latest.title}</h3><p>{latest.description}</p><small>{latest.impact}</small></section>}
@@ -87,7 +88,7 @@ function Dashboard() {
       <section className="life-feed"><div className="feed-heading"><h2>Your life story</h2><span>RECENT EVENTS</span></div>
         {game.events.slice(0,12).map(event=><article className="feed-event" key={event.id}><div className="feed-dot"/><div className="feed-body"><div className="feed-meta">{event.category} <span>·</span> {event.year} · Week {event.week}</div><b>{event.title}</b><p>{event.description}</p><small>{event.impact}</small></div></article>)}
       </section>
-      <button type="button" className="age-up-button" disabled={game.actionsThisWeek<1} onClick={()=>{setCustom('');void nextWeek()}}><span><b>AGE UP</b><small>Move forward one year · 52 weeks pass</small></span><strong>→</strong></button>
+      <button type="button" className="age-up-button" disabled={game.actionsThisWeek<1||!!game.pendingScenario} onClick={()=>{setCustom('');void nextWeek()}}><span><b>AGE UP</b><small>Move forward one year · 52 weeks pass</small></span><strong>→</strong></button>
       <p className="autosave-note">● Your life saves automatically on this device.</p>
     </div>}
 
