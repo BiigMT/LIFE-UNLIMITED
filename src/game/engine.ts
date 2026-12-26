@@ -219,6 +219,8 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
         const streams = Math.max(0, Math.round((20 + next.followers * (0.08 + random() * 0.2) + next.stats.music * 3) * Math.sqrt(requiredTracks) * promotionBudget * creativeReach))
         const release = { title: demo, type: releaseType as 'single' | 'EP' | 'mixtape' | 'album', week: next.week, year: next.year, streams, royaltyRate: next.musicIndustry.label === 'Independent' ? 0.0007 : 0.00035, totalRoyalties: 0 }
         next.musicIndustry.catalogue.unshift(release); next.musicIndustry.lastReleaseWeek = next.week
+        next.worldSocialPosts.unshift({id:id(),author:'Kabwe Music Hub',handle:'@kabwe_music',platform:'Instagram',text:`New release watch: ${next.character.stageName||next.character.name} just dropped “${demo}”. Have you heard it yet?`,week:next.week,year:next.year,likes:Math.max(2,Math.floor(streams/8)),comments:Math.max(0,Math.floor(streams/80)),topic:'Music'});
+        next.worldSocialPosts=next.worldSocialPosts.slice(0,100)
         const earned = Math.floor(streams * release.royaltyRate)
         release.totalRoyalties += earned; next.finances.cash += earned; next.finances.incomeThisWeek += earned
         if (random() < 0.12) { next.musicIndustry.rival = 'A local independent rapper'; next.events.unshift(addEvent(next, 'Music industry', 'A local rival takes notice', 'Another upcoming artist has started competing for the same small performance slots and online attention.', 'Industry competition increased.')) }
@@ -471,6 +473,49 @@ function simulateIndependentLives(state: GameState, random: () => number): LifeE
     bernard.memories = bernard.memories.slice(0, 30)
   }
 
+  // NPCs have independent routines and may contact the player without being prompted.
+  const availablePeople=state.relationships.filter(person=>person.relationshipStage!=='Stranger'||person.closeness>=10);
+  if(availablePeople.length&&random()<0.38){
+    const person=availablePeople[Math.floor(random()*availablePeople.length)];
+    const moods=['Busy','Cheerful','Stressed','Excited','Quiet','Frustrated','Hopeful'];
+    person.mood=moods[Math.floor(random()*moods.length)];
+    const reasons=[
+      ['Casual check-in',`Hey, how have you been? It has been a minute. I have had a lot going on.`],
+      ['Invitation',`A few of us are linking up this week. You should come through if you are free.`],
+      ['Opportunity',`I heard about something that might interest you. I thought I should tell you before it gets filled.`],
+      ['Personal news',`I wanted to tell someone. Things have been a little complicated for me lately.`],
+      ['Music and creativity',`There is a small event coming up. I think you should show your face.`],
+      ['Misunderstanding',`I heard something you said and I am not sure I understood what you meant.`],
+    ];
+    const reason=reasons[Math.floor(random()*reasons.length)];
+    const incoming:PhoneMessage={id:id(),from:person.name,to:state.character.name,text:reason[1],week:state.week,year:state.year,incoming:true,topic:reason[0]};
+    state.phoneMessages.unshift(incoming);
+    person.memories.unshift('They reached out to you about '+reason[0].toLowerCase()+'.');
+    person.lastInteractionWeek=state.week;
+    events.push(addEvent(state,'People',person.name+' sent you a message',reason[1],'An NPC initiated contact. Your reply may shape the relationship.'));
+  }
+  if(availablePeople.length&&random()<0.14){
+    const person=availablePeople[Math.floor(random()*availablePeople.length)];
+    const reasons=['Wanted to invite you somewhere','Has some news to share','Wants to discuss a misunderstanding','Has a possible opportunity','Just wants to catch up'];
+    const reason=reasons[Math.floor(random()*reasons.length)];
+    state.phoneCalls.unshift({id:id(),contact:person.name,reason,week:state.week,year:state.year,incoming:true,active:true,transcript:[{speaker:person.name,text:person.name+' is calling. '+reason+'.'}]});
+    events.push(addEvent(state,'People','Incoming call from '+person.name,person.name+' is calling. '+reason+'.','You can answer or decline.'));
+  }
+  if(availablePeople.length&&random()<0.28){
+    const person=availablePeople[Math.floor(random()*availablePeople.length)];
+    const independentMoments=[
+      'spent the week focused on their own responsibilities.',
+      'met someone new through work or study.',
+      'made plans with friends without involving you.',
+      'had a difficult week and became less available.',
+      'heard news about an opportunity in town.',
+    ];
+    const moment=independentMoments[Math.floor(random()*independentMoments.length)];
+    person.memories.unshift(person.name+' '+moment);
+    if(moment.includes('difficult')) person.mood='Stressed';
+    if(moment.includes('opportunity')) person.mood='Hopeful';
+    events.push(addEvent(state,'World',person.name+' had their own week',person.name+' '+moment,'The world keeps moving whether you take part or not.'));
+  }
   // The wider world moves too: opportunities and competition can pass without the player.
   if (random() < 0.22) {
     const moments = [
