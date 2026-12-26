@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { advanceWeek, createNewLife, performWeeklyAction } from './engine'
+import { advanceWeek, advanceYear, createNewLife, performWeeklyAction } from './engine'
 import type { CharacterSetup } from './types'
 
 const setup: CharacterSetup = {
@@ -18,12 +18,16 @@ describe('weekly life simulation', () => {
     expect(game.careers.every(c => !c.active || c.field === 'engineering')).toBe(true)
   })
 
-  it('allows only one main decision per week', () => {
+  it('allows three meaningful decisions before ageing up', () => {
     const game = createNewLife(setup)
     const one = performWeeklyAction(game, 'music_practice', () => 0.9)
     const two = performWeeklyAction(one, 'rest', () => 0.9)
+    const three = performWeeklyAction(two, 'study', () => 0.9)
+    const blocked = performWeeklyAction(three, 'casual_work', () => 0.9)
     expect(one.actionsThisWeek).toBe(1)
-    expect(two.stats.energy).toBe(one.stats.energy)
+    expect(two.actionsThisWeek).toBe(2)
+    expect(three.actionsThisWeek).toBe(3)
+    expect(blocked.finances.cash).toBe(three.finances.cash)
   })
 
   it('advances exactly one week and ages the character gradually', () => {
@@ -34,6 +38,18 @@ describe('weekly life simulation', () => {
     expect(next.year).toBe(2027)
     expect(next.ageWeeks).toBe(1)
     expect(next.actionsThisWeek).toBe(0)
+  })
+
+
+  it('ages up one full year after the player makes life choices', () => {
+    const game = createNewLife(setup)
+    const acted = performWeeklyAction(game, 'study', () => 0.9)
+    const next = advanceYear(acted, () => 0.99)
+    expect(next.year).toBe(2028)
+    expect(next.week).toBe(1)
+    expect(next.ageWeeks).toBe(52)
+    expect(next.actionsThisWeek).toBe(0)
+    expect(next.events[0].title).toBe('Year 2028 begins')
   })
 
   it('tracks weekly income from temporary work', () => {
