@@ -578,7 +578,7 @@ export function advanceWeek(state: GameState, random = Math.random): GameState {
 
 
 function generateLifeScenario(state: GameState, random: () => number): LifeScenario | null {
-  if (random() > 0.94) return null
+  if (random() > 0.88) return null
   const deborah = state.relationships.some(person => person.name === 'Deborah')
   const bernard = state.relationships.some(person => person.name.startsWith('Bernard'))
   const options: LifeScenario[] = [
