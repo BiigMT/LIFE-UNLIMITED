@@ -10,7 +10,7 @@ database.version(1).stores({ saves: 'id, updatedAt' })
 
 function migrateLegacySave(row: Record<string, unknown>): GameState {
   const rowFootball = row.footballCareer as { transferOffers?: unknown } | undefined
-  if (Boolean(row.musicIndustry) && Boolean(rowFootball && rowFootball.transferOffers) && Boolean(row.actingCareer) && Boolean(row.businesses) && Boolean(row.socialPosts) && row.pendingScenario !== undefined && Array.isArray(row.weeklyChoices) && row.weeklyChoices.length >= 20) return row as unknown as GameState
+  if (Boolean(row.musicIndustry) && Boolean(rowFootball && rowFootball.transferOffers) && Boolean(row.actingCareer) && Boolean(row.businesses) && Boolean(row.socialPosts) && Array.isArray(row.phoneMessages) && Array.isArray(row.worldSocialPosts) && row.pendingScenario !== undefined && Array.isArray(row.weeklyChoices) && row.weeklyChoices.length >= 20) return row as unknown as GameState
   const oldCharacter = (row.character ?? {}) as Record<string, unknown>
   const setup: CharacterSetup = {
     name: String(oldCharacter.name ?? 'Saved life'),
@@ -34,7 +34,7 @@ function migrateLegacySave(row: Record<string, unknown>): GameState {
     footballCareer: { ...migrated.footballCareer, ...(saved.footballCareer ?? {}), transferOffers: saved.footballCareer?.transferOffers ?? [], transferHistory: saved.footballCareer?.transferHistory ?? [] },
     actingCareer: saved.actingCareer ?? migrated.actingCareer,
     businesses: saved.businesses ?? [], properties: saved.properties ?? [], vehicles: saved.vehicles ?? [],
-    travelHistory: saved.travelHistory ?? [], socialPosts: saved.socialPosts ?? [], npcMemoryLog: saved.npcMemoryLog ?? [],
+    travelHistory: saved.travelHistory ?? [], socialPosts: saved.socialPosts ?? [], npcMemoryLog: saved.npcMemoryLog ?? [], phoneMessages:saved.phoneMessages??[], phoneCalls:saved.phoneCalls??[], worldSocialPosts:saved.worldSocialPosts??[],
     weeklyChoices: saved.weeklyChoices && saved.weeklyChoices.length >= 20 ? saved.weeklyChoices : migrated.weeklyChoices,
     relationships: (saved.relationships ?? migrated.relationships).map(person => ({ ...person, memories: person.memories ?? [] })),
   }
