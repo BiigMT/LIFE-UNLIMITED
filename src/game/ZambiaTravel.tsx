@@ -66,7 +66,8 @@ export default function ZambiaTravel({game,onBuy}:{game:GameState;onBuy:(route:Z
   const [mode,setMode]=useState<TransportMode>('bus')
   const options=useMemo(()=>ZAMBIA_ROUTES.filter(r=>r.from===game.character.city&&r.mode===mode),[game.character.city,mode])
   const selected=options.find(r=>r.to===destination)
-  const hasReturn=!!selected&&selected.mode==='plane'&&game.returnTicketTo===selected.to\n  const payable=selected?(hasReturn?0:selected.fare):0
+  const hasReturn=!!selected&&selected.mode==='plane'&&game.returnTicketTo===selected.to
+  const payable=selected?(hasReturn?0:selected.fare):0
   const current=ZAMBIA_CITIES.find(c=>c.name===game.character.city)
   const points=ZAMBIA_CITIES.map(c=>({...c,x:20+c.x*2.65,y:20+c.y*4.7}))
   const outline='20,20 160,20 190,55 230,45 270,75 280,130 260,180 280,235 245,285 220,360 175,440 115,470 80,440 60,380 30,350 40,300 15,250 25,190 10,135'
