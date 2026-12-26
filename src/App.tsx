@@ -31,8 +31,8 @@ function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => voi
         <button type="button" className={housing==='own_room'?'choice selected':'choice'} onClick={()=>setHousing('own_room')}><b>Own room</b><small>More privacy, higher costs</small></button>
       </div>
       <label className="field-label">Difficulty</label><select className="text-input" value={difficulty} onChange={e=>setDifficulty(e.target.value as Difficulty)}><option value="realistic">Realistic</option><option value="hardcore">Very hard</option><option value="relaxed">Relaxed</option></select>
-      <p className="fine-print">Your starting background includes EET studies at Kabwe Institute of Technology, an independent music journey and existing relationships. No career or success is guaranteed.</p>
-      <button className="primary-button" disabled={!name.trim()} onClick={()=>onStart({name:name.trim(),stageName:stageName.trim(),city,age,startingMoney:money,housing,difficulty,educationStatus:'eet_student',relationshipStatus:'dating'})}>START MY LIFE <span>→</span></button>
+      <p className="fine-print">Your starting background includes EET studies at Kabwe Institute of Technology, an independent music journey and a living town full of people to meet. No romance or success is guaranteed.</p>
+      <button className="primary-button" disabled={!name.trim()} onClick={()=>onStart({name:name.trim(),stageName:stageName.trim(),city,age,startingMoney:money,housing,difficulty,educationStatus:'eet_student',relationshipStatus:'single'})}>START MY LIFE <span>→</span></button>
     </section>
   </main>
 }
@@ -43,7 +43,7 @@ function Dashboard() {
   const [tab, setTab] = useState<'life'|'education'|'people'|'music'|'football'|'acting'|'money'|'social'>('life')
   const [socialApp, setSocialApp] = useState<'home'|'instagram'|'x'|'tiktok'|'youtube'|'facebook'|'spotify'>('home')
   const [phoneView,setPhoneView]=useState<'apps'|'messages'|'call'>('apps')
-  const [activeContact,setActiveContact]=useState('Deborah')
+  const [activeContact,setActiveContact]=useState('Bernard (Young Latel)')
   const [messageTopic,setMessageTopic]=useState('How are you?')
   const [messageDraft,setMessageDraft]=useState('')
   if (!game) return null
