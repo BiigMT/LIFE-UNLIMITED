@@ -75,6 +75,40 @@ describe('weekly life simulation', () => {
     expect(audition.actingCareer.credits).toHaveLength(1)
   })
 
+
+  it('makes career focus compete with education attendance and progress', () => {
+    const game = createNewLife(setup)
+    const next = performWeeklyAction(game, 'music_practice', () => 0.9)
+    expect(next.education.attendance).toBe(game.education.attendance - 1)
+    expect(next.events.some(event => event.category === 'Life consequences')).toBe(true)
+  })
+
+  it('makes career ambition affect relationship closeness over time', () => {
+    const game = createNewLife(setup)
+    const next = performWeeklyAction(game, 'music_practice', () => 0)
+    const deborah = next.relationships.find(person => person.name === 'Deborah')!
+    expect(deborah.closeness).toBe(67)
+  })
+
+  it('charges weekly interest on debt and increases financial pressure', () => {
+    const game = createNewLife(setup)
+    game.finances.debt = 1000
+    const next = advanceWeek(game, () => 0.99)
+    expect(next.finances.debt).toBe(1010)
+    expect(next.stats.stress).toBeGreaterThan(game.stats.stress)
+  })
+
+  it('ends expired football agreements and stops their wages', () => {
+    const game = createNewLife(setup)
+    game.footballCareer.club = 'Kabwe local side'
+    game.footballCareer.contractWeeks = 1
+    game.footballCareer.wage = 150
+    const next = advanceWeek(game, () => 0.99)
+    expect(next.footballCareer.contractWeeks).toBe(0)
+    expect(next.footballCareer.wage).toBe(0)
+    expect(next.events.some(event => event.title === 'Club agreement expired')).toBe(true)
+  })
+
   it('requires enough start-up capital before opening a business', () => {
     expect(performWeeklyAction(createNewLife(setup), 'business_start').businesses).toHaveLength(0)
     const funded = createNewLife({ ...setup, startingMoney: 2000 })
