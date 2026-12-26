@@ -9,7 +9,7 @@ const database = new Dexie('LifeUnlimitedDB') as Dexie & {
 database.version(1).stores({ saves: 'id, updatedAt' })
 
 function migrateLegacySave(row: Record<string, unknown>): GameState {
-  if (row.musicIndustry && row.footballCareer && row.footballCareer.transferOffers && row.actingCareer && row.businesses && row.socialPosts) return row as unknown as GameState
+  const rowFootball = row.footballCareer as { transferOffers?: unknown } | undefined\n  if (row.musicIndustry && rowFootball?.transferOffers && row.actingCareer && row.businesses && row.socialPosts) return row as unknown as GameState
   const oldCharacter = (row.character ?? {}) as Record<string, unknown>
   const setup: CharacterSetup = {
     name: String(oldCharacter.name ?? 'Saved life'),
