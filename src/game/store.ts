@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { CharacterSetup, GameState, LifeAction } from './types'
 import { advanceWeek, createNewLife, performWeeklyAction, resolveLifeScenario, sendPhoneMessage, startPhoneCall, finishPhoneCall } from './engine'
 import { deleteLife, loadLives, saveLife } from './database'
+import { advanceLivingWorld } from './world'
 
 interface GameStore {
   game: GameState | null
@@ -16,6 +17,7 @@ interface GameStore {
   callContact: (contact:string)=>Promise<void>
   finishCall: (callId:string)=>Promise<void>
   removeLife: (id: string) => Promise<void>
+  advanceWorld: (minutes?: number) => Promise<void>
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
@@ -59,6 +61,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const game = get().saves.find((save) => save.id === id)
     if (game) set({ game })
   },
+  advanceWorld: async (minutes = 60) => { const current=get().game;if(!current)return;const game=advanceLivingWorld(current,minutes);set({game});await saveLife(game) },
   removeLife: async (id) => {
     await deleteLife(id)
     if (get().game?.id === id) set({ game: null })
