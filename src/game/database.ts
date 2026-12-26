@@ -10,7 +10,7 @@ database.version(1).stores({ saves: 'id, updatedAt' })
 
 function migrateLegacySave(row: Record<string, unknown>): GameState {
   const rowFootball = row.footballCareer as { transferOffers?: unknown } | undefined
-  if (row.musicIndustry && rowFootball?.transferOffers && row.actingCareer && row.businesses && row.socialPosts) return row as unknown as GameState
+  if (Boolean(row.musicIndustry) && Boolean(rowFootball && rowFootball.transferOffers) && Boolean(row.actingCareer) && Boolean(row.businesses) && Boolean(row.socialPosts)) return row as unknown as GameState
   const oldCharacter = (row.character ?? {}) as Record<string, unknown>
   const setup: CharacterSetup = {
     name: String(oldCharacter.name ?? 'Saved life'),
