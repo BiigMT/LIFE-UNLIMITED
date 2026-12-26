@@ -1,24 +1,49 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { GameState } from './types'
+import type { CharacterSetup, GameState } from './types'
+import { createNewLife } from './engine'
 
 const database = new Dexie('LifeUnlimitedDB') as Dexie & {
   saves: EntityTable<GameState, 'id'>
 }
 
-database.version(1).stores({
-  saves: 'id, updatedAt',
-})
+database.version(1).stores({ saves: 'id, updatedAt' })
+
+function migrateLegacySave(row: Record<string, unknown>): GameState {
+  if (row.finances && row.weeklyChoices && row.personality) return row as unknown as GameState
+  const oldCharacter = (row.character ?? {}) as Record<string, unknown>
+  const setup: CharacterSetup = {
+    name: String(oldCharacter.name ?? 'Saved life'),
+    stageName: '',
+    city: String(oldCharacter.city ?? 'Kabwe'),
+    age: Number(oldCharacter.age ?? 20),
+    startingMoney: Number(row.money ?? 0),
+    housing: (oldCharacter.housing as CharacterSetup['housing']) ?? 'family_home',
+    difficulty: (oldCharacter.difficulty as CharacterSetup['difficulty']) ?? 'realistic',
+    educationStatus: 'eet_student',
+    relationshipStatus: 'single',
+  }
+  const migrated = createNewLife(setup, Number(row.createdAt ?? Date.now()))
+  migrated.id = String(row.id ?? migrated.id)
+  migrated.stats = { ...migrated.stats, ...(row.stats as Partial<GameState['stats']> ?? {}) }
+  migrated.year = Number(row.year ?? 2027)
+  migrated.week = Math.max(1, Math.ceil(Number(row.day ?? 1) / 7))
+  migrated.events = Array.isArray(row.events) ? migrated.events : migrated.events
+  migrated.updatedAt = Number(row.updatedAt ?? Date.now())
+  return migrated
+}
 
 export async function saveLife(state: GameState): Promise<void> {
   await database.saves.put({ ...state, updatedAt: Date.now() })
 }
 
 export async function loadLives(): Promise<GameState[]> {
-  return database.saves.orderBy('updatedAt').reverse().toArray()
+  const rows = await database.saves.orderBy('updatedAt').reverse().toArray()
+  return rows.map(row => migrateLegacySave(row as unknown as Record<string, unknown>))
 }
 
 export async function loadLife(id: string): Promise<GameState | undefined> {
-  return database.saves.get(id)
+  const row = await database.saves.get(id)
+  return row ? migrateLegacySave(row as unknown as Record<string, unknown>) : undefined
 }
 
 export async function deleteLife(id: string): Promise<void> {
