@@ -23,6 +23,7 @@ export interface Relationship {
   id: string; name: string; role: string; closeness: number; trust: number; status: string; notes: string
   memories: string[]
   occupation?: string; location?: string; personality?: string; mood?: string; relationshipStage?: string; lastInteractionWeek?: number
+  ambition?: string; schedule?: string[]; currentActivity?: string; stressLevel?: number; moneyPressure?: number; partnerId?: string | null; socialStanding?: number
 }
 export interface EducationState {
   institution: string; programme: string; status: 'studying' | 'completed' | 'not_enrolled'
@@ -57,7 +58,7 @@ export interface LifeEvent {
 export interface WeeklyChoice { id: LifeAction; title: string; description: string; category: string }
 export interface GameState {
   id: string; character: CharacterSetup; stats: LifeStats; personality: PersonalityTraits; finances: FinanceState
-  relationships: Relationship[]; education: EducationState; careers: CareerTrack[]; followers: number
+  relationships: Relationship[]; npcConnections?: {from:string;to:string;type:string;strength:number;history:string[]}[]; education: EducationState; careers: CareerTrack[]; followers: number
   week: number; year: number; ageWeeks: number; actionsThisWeek: number; weeklyChoices: WeeklyChoice[]
   events: LifeEvent[]; pendingScenario: LifeScenario | null; achievements: string[]; createdAt: number; updatedAt: number
   musicIndustry: MusicState; footballCareer: FootballState; actingCareer: ActingState
