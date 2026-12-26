@@ -26,7 +26,8 @@ const choices: WeeklyChoice[] = [
   { id: 'business_start', title: '🏪 Explore a small business', description: 'Research or start a modest venture if you can afford it.', category: 'Business' },
   { id: 'business_manage', title: '📊 Manage your business', description: 'Run an existing venture and handle its costs.', category: 'Business' },
   { id: 'property_invest', title: '🏠 Explore property', description: 'Consider a property investment only if your finances allow it.', category: 'Assets' },
-  { id: 'vehicle_buy', title: '🚗 Buy or maintain a vehicle', description: 'Consider transport costs, purchase price and upkeep.', category: 'Assets' },\n  { id: 'financial_invest', title: '📈 Invest some money', description: 'Put spare funds into a risky investment. You can lose money.', category: 'Finance' },
+  { id: 'vehicle_buy', title: '🚗 Buy or maintain a vehicle', description: 'Consider transport costs, purchase price and upkeep.', category: 'Assets' },
+  { id: 'financial_invest', title: '📈 Invest some money', description: 'Put spare funds into a risky investment. You can lose money.', category: 'Finance' },
   { id: 'travel', title: '🚌 Travel somewhere', description: 'Take a trip, meet people or explore another city.', category: 'Travel' },
   { id: 'social_post', title: '📱 Post on social media', description: 'Share your work or life update. Reactions are unpredictable.', category: 'Social' },
 ]
