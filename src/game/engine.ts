@@ -421,6 +421,56 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
   return next
 }
 
+function simulateIndependentLives(state: GameState, random: () => number): LifeEvent[] {
+  const events: LifeEvent[] = []
+  const deborah = state.relationships.find(person => person.name === 'Deborah')
+  const bernard = state.relationships.find(person => person.name.startsWith('Bernard'))
+  const lastPlayerFocus = state.events.find(event => ['Music','Football','Acting','Education','Relationships','Family','Work','Business'].includes(event.category))?.category
+
+  // People continue living when the player is not interacting with them.
+  if (deborah && random() < 0.32) {
+    const neglected = lastPlayerFocus && lastPlayerFocus !== 'Relationships' && lastPlayerFocus !== 'Family'
+    if (neglected && random() < 0.55) {
+      deborah.closeness = clamp(deborah.closeness - 1)
+      deborah.memories.unshift('You were both busy with your own week and barely had time to talk.')
+      events.push(addEvent(state, 'People', 'A quiet week between you', 'Deborah had her own things going on this week. You exchanged fewer messages than usual, and the distance was noticeable.', 'Relationship drift: closeness -1.'))
+    } else if (random() < 0.5) {
+      deborah.memories.unshift('Deborah checked in and shared something about her week.')
+      events.push(addEvent(state, 'People', 'A message from Deborah', 'Deborah reached out on her own. She told you a little about what had been happening in her week. The conversation felt natural, not like a task.', 'She initiated contact.'))
+    } else {
+      events.push(addEvent(state, 'People', 'Deborah had a busy week', 'Deborah was occupied with her own plans and responsibilities. Not every week brings a big relationship moment.', 'Life continued outside your decisions.'))
+    }
+    deborah.memories = deborah.memories.slice(0, 30)
+  }
+
+  if (bernard && random() < 0.38) {
+    const outcomes = [
+      ['Bernard is working on his own sound', 'Bernard spent time writing and recording. He is trying to build his own identity as Young Latel, and his progress does not depend on your actions.', 'His music skill and ambition are developing independently.'],
+      ['Bernard met another upcoming artist', 'Bernard made a new connection in the local music scene. He mentioned that there are other artists competing for studio time and attention.', 'The music scene moved on independently.'],
+      ['Bernard has been quiet', 'Bernard had a demanding week and focused on personal matters. He did not have much time for music or socialising.', 'No direct change to your career.'],
+    ]
+    const outcome = outcomes[Math.floor(random() * outcomes.length)]
+    if (outcome[0].includes('working')) bernard.memories.unshift('He spent the week developing his own music.')
+    else if (outcome[0].includes('met')) bernard.memories.unshift('He connected with another upcoming artist.')
+    events.push(addEvent(state, 'World', outcome[0], outcome[1], outcome[2]))
+    bernard.memories = bernard.memories.slice(0, 30)
+  }
+
+  // The wider world moves too: opportunities and competition can pass without the player.
+  if (random() < 0.22) {
+    const moments = [
+      ['A local artist releases a new single', 'A Copperbelt artist dropped a new song and began promoting it online. The local music scene is active, and attention is limited.', 'Music industry activity; no automatic reward.'],
+      ['A local club is holding open trials', 'A local football side announced open trials. Places are limited, and the opportunity may not remain available for long.', 'A football opportunity appeared in the world.'],
+      ['A temporary job is circulating', 'A short-term work opportunity is being shared around town. It may be filled quickly and the conditions are not yet clear.', 'A possible work lead appeared.'],
+      ['A familiar face is making progress', 'Someone in your wider circle shared good news about work or studies. Life is moving forward for people around you too.', 'World update; no direct stat change.'],
+      ['A local event is being organised', 'People are organising a small community or entertainment event. Artists, vendors and friends are discussing whether to get involved.', 'A social opportunity may develop later.'],
+    ]
+    const moment = moments[Math.floor(random() * moments.length)]
+    events.push(addEvent(state, 'World', moment[0], moment[1], moment[2]))
+  }
+  return events
+}
+
 export function advanceWeek(state: GameState, random = Math.random): GameState {
   if (state.pendingScenario) return state
   const next = structuredClone(state)
@@ -515,6 +565,9 @@ export function advanceWeek(state: GameState, random = Math.random): GameState {
   if (next.week === 1) {
     next.events.unshift(addEvent(next, 'Milestone', 'A new year begins', 'Another year of your life has started. Your choices and circumstances will keep shaping what happens next.', 'Year advanced; weekly simulation continues.'))
   }
+  // Independent characters and the wider world take their own turns every week.
+  const worldEvents = simulateIndependentLives(next, random)
+  next.events.unshift(...worldEvents)
   next.pendingScenario = generateLifeScenario(next, random)
   if (next.pendingScenario) next.events.unshift(addEvent(next, 'Decision', next.pendingScenario.title, next.pendingScenario.description, 'A decision is waiting for you.'))
   next.events = next.events.slice(0, 100)
@@ -525,7 +578,7 @@ export function advanceWeek(state: GameState, random = Math.random): GameState {
 
 
 function generateLifeScenario(state: GameState, random: () => number): LifeScenario | null {
-  if (random() > 0.82) return null
+  if (random() > 0.94) return null
   const deborah = state.relationships.some(person => person.name === 'Deborah')
   const bernard = state.relationships.some(person => person.name.startsWith('Bernard'))
   const options: LifeScenario[] = [
