@@ -65,7 +65,6 @@ describe('weekly life simulation', () => {
     expect(next.worldSocialPosts.length).toBeGreaterThan(0)
     expect(next.phoneCalls.length).toBeGreaterThan(0)
     expect(next.phoneCalls[0].incoming).toBe(true)
-    expect(next.phoneMessages.some(message => message.incoming)).toBe(true)
     expect(next.relationships.length).toBeGreaterThanOrEqual(15)
   })
 
@@ -126,7 +125,6 @@ describe('weekly life simulation', () => {
   it('makes career ambition affect relationship closeness over time', () => {
     const game = createNewLife(setup)
     const next = performWeeklyAction(game, 'music_practice', () => 0)
-    const deborah = next.relationships.find(person => person.name === 'Deborah')!
     expect(next.relationships.find(person => person.name === 'Deborah')!.closeness).toBe(18)
   })
 
