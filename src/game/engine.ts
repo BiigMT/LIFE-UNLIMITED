@@ -1,4 +1,4 @@
-import type { CharacterSetup, GameState, LifeAction, LifeEvent, LifeStats, PersonalityTraits, WeeklyChoice, LifeScenario, PhoneMessage, PhoneCall, WorldSocialPost } from './types'
+import type { CharacterSetup, GameState, LifeAction, LifeEvent, LifeStats, PersonalityTraits, WeeklyChoice, LifeScenario, PhoneMessage, PhoneCall } from './types'
 
 const clamp = (value: number, min = 0, max = 100) => Math.max(min, Math.min(max, value))
 const id = () => crypto.randomUUID()
