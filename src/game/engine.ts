@@ -132,7 +132,7 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
       if (next.musicIndustry.demos.length === 0) {
         event = addEvent(next, 'Music', 'Nothing ready to release', 'You do not have a recorded demo in your catalogue yet. A release needs a finished recording.', 'No release or royalties.')
       } else {
-        const releaseType = next.musicIndustry.demos.length >= 7 ? 'album' : next.musicIndustry.demos.length >= 4 ? 'mixtape' : next.musicIndustry.demos.length >= 2 ? 'EP' : 'single'
+        const releaseType = next.musicIndustry.demos.length >= 8 ? 'album' : next.musicIndustry.demos.length >= 5 ? 'mixtape' : next.musicIndustry.demos.length >= 3 ? 'EP' : 'single'
         const requiredTracks = releaseType === 'album' ? 8 : releaseType === 'mixtape' ? 5 : releaseType === 'EP' ? 3 : 1
         const includedDemos = next.musicIndustry.demos.splice(0, requiredTracks)
         const demo = releaseType === 'single' ? includedDemos[0] : `${releaseType} · ${next.year} Week ${next.week}`
