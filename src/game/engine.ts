@@ -145,7 +145,8 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
       const success = random() < (next.stats.social + next.stats.music) / 250
       if (success) {
         next.musicIndustry.industryReputation = clamp(next.musicIndustry.industryReputation + 2)
-        event = addEvent(next, 'Music', 'A producer connection', 'A local producer exchanged contacts and asked to hear your demos. This is a lead, not a promise of a hit.', 'Industry reputation +2.')
+        if (next.musicIndustry.catalogue.length > 0 && !next.musicIndustry.dealOffer && random() < 0.18) next.musicIndustry.dealOffer = 'Copperbelt Independent Music (fictional local imprint)'
+        event = addEvent(next, 'Music', 'A producer connection', 'A local producer exchanged contacts and asked to hear your demos. This is a lead, not a promise of a hit. Other upcoming artists are competing for the same studio time and show slots.', next.musicIndustry.dealOffer ? 'Industry reputation +2. An informal label offer has appeared; review terms carefully.' : 'Industry reputation +2.')
       } else event = addEvent(next, 'Music', 'A quiet networking attempt', 'You met people but no useful collaboration came from it this time.', 'No career change.')
       break
     }
@@ -251,6 +252,7 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
     case 'acting_practice': {
       next.stats.energy = clamp(next.stats.energy - 9)
       next.stats.acting = clamp(next.stats.acting + 2)
+      next.actingCareer.classes += 1
       changeTrait(next.personality, 'confidence', 1)
       changeTrait(next.personality, 'creativity', 1)
       event = addEvent(next, 'Acting', 'Learning the basics', 'You practised a scene or studied audition techniques. You have no professional credit yet, but you have started developing a new skill.', 'Acting skill +2. No role or payment yet.')
@@ -278,11 +280,13 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
         event = addEvent(next, 'Relationships', conversation ? 'Time together' : 'A slightly distant conversation', conversation ? 'You made time to talk and listen. It was not a perfect week, but showing up matters.' : 'You tried to connect, but the conversation felt distracted. One week does not define a relationship.', conversation ? 'Deborah closeness +2. Trust +1.' : 'Closeness -1. More communication may be needed.')
       }
       changeTrait(next.personality, 'kindness', 1)
+      if (deborah) { deborah.memories.unshift(`Week ${next.week}: you spent time together.`); next.npcMemoryLog.unshift(`Deborah remembers how you showed up in week ${next.week}.`) }
       break
     }
     case 'meet_people': {
       next.stats.energy = clamp(next.stats.energy - 8)
       next.stats.social = clamp(next.stats.social + 2)
+      next.npcMemoryLog.unshift(`Week ${next.week}: you made an effort to meet new people.`)
       changeTrait(next.personality, 'socialSkills', 1)
       const opportunity = random() < (hard ? 0.08 : 0.16)
       event = addEvent(next, 'Social', opportunity ? 'A promising new contact' : 'New conversations', opportunity ? 'Someone you met mentioned a possible opening. You will need to follow up and prove yourself.' : 'You spoke to new people. Most conversations remain just conversations, but social confidence takes practice.', opportunity ? 'A lead was added to your story. Nothing is guaranteed.' : 'Social skill +2.')
@@ -292,6 +296,7 @@ export function performWeeklyAction(state: GameState, action: LifeAction, random
       next.stats.energy = clamp(next.stats.energy - 4)
       next.stats.mood = clamp(next.stats.mood + 2)
       changeTrait(next.personality, 'kindness', 1)
+      next.npcMemoryLog.unshift(`Week ${next.week}: you checked in with family.`)
       event = addEvent(next, 'Family', 'Checking in at home', 'You made time for family. There may be needs and responsibilities that are not always visible to you.', 'Mood +2. Family connection maintained.')
       break
     }
