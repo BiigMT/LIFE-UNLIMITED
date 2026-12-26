@@ -1,17 +1,22 @@
 # LIFE UNLIMITED
 
-An offline-first life simulation RPG beginning in Zambia after Grade 12. The player creates a character, chooses their starting circumstances and builds a life through decisions with uncertain outcomes and persistent consequences.
+An offline-first, Zambia-rooted life simulation RPG. One turn equals one week. The player develops through education, work, relationships, money, music, football, acting and unpredictable life events. No career, wealth, fame or relationship milestone is guaranteed.
 
-## Current foundation
+## Implemented foundation
 
-- React + TypeScript + Vite application shell
-- Mobile-first interface
-- Character creation: age, starting finances, housing, aspiration and difficulty
-- Day-based simulation with a two-action daily limit
-- Early systems: education research, casual work, music practice, football training, networking and rest
-- Monthly accommodation costs
-- Automatic local saves and multiple save slots using Dexie / IndexedDB
-- Basic simulation tests with Vitest
+- React + TypeScript + Vite mobile-first application.
+- Capacitor Android packaging; APK workflow builds a debug APK through GitHub Actions.
+- Local save slots using Dexie / IndexedDB.
+- Weekly turn system: one main decision per week, followed by an explicit end-week action.
+- Character profile with EET studies at Kabwe Institute of Technology, independent music identity, Deborah relationship and Bernard / Young Latel friendship.
+- Education progress: attendance, grade average, assignments, exam readiness and study stress.
+- Personality traits tracked behind the scenes and influenced by decisions.
+- Relationships with closeness and trust values.
+- Finances: cash, bank, weekly income, expenses, debt, savings, investments and assets.
+- Early music, football, acting, casual work, social, family and well-being actions.
+- Random weekly events, setbacks and small opportunities.
+- Age progresses in weeks; year and age milestones are tracked.
+- The player's career is not selected at character creation.
 
 ## Run locally
 
@@ -24,24 +29,20 @@ npm test
 npm run build
 ```
 
-## Architecture direction
+## Architecture
 
-- React handles menus, dashboards and forms.
-- The simulation engine is kept separate from the interface.
-- Zustand holds the active game state.
-- Dexie stores save slots locally in the browser.
-- Phaser is included for future interactive 2D locations, not forced into every screen.
-- The game remains offline-first; online services are deferred.
+- React handles the interface.
+- The deterministic-capable simulation engine is separate from UI code.
+- Zustand manages active game state.
+- Dexie persists game saves locally.
+- Phaser 4 is included for future interactive 2D environments.
+- Capacitor packages the web build into an Android application.
+- Core play and saves are local; no daily internet connection is required after installation.
 
-## Important design rules
+## Development roadmap
 
-- The game starts after Grade 12 and before college applications.
-- No automatic college admission, job, music deal, football contract, wealth or fame.
-- Opportunities must be earned and may fail.
-- The player can experience setbacks and ordinary outcomes; success is never guaranteed.
-- The in-game character is independent of the real player's biography.
-- Zambian context, institutions, costs and opportunities must be researched before being presented as factual game content.
+The current implementation is a playable weekly simulation foundation, not the finished full-scale game. Next systems include richer NPC autonomy and memory, branching conversations, actual education assessments and applications, deeper employment and career progression, music releases and studio economy, football clubs/trials/matches/injuries, acting auditions and credits, family events, business ownership, vehicles/property, travel, social media, contracts and legal events, plus more extensive balancing and tests.
 
-## Licence and third-party assets
+## Content accuracy and licensing
 
-Original project code is maintained in this repository. Third-party libraries retain their own licences. Do not copy source code from other life-simulation repositories unless their licence explicitly permits it.
+Use researched, appropriately licensed data and assets for real-world Zambian institutions, clubs, competitions, artists, public figures and locations. Do not present invented fees, admission requirements, fixtures or contracts as verified facts. Third-party libraries retain their own licences.
