@@ -41,7 +41,7 @@ function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => voi
 }
 
 function Dashboard() {
-  const { game, doAction, resolveScenario, sendMessage, callContact, finishCall, advanceWorld, travelToWorldPlace, startWorldActivity, interactWithWorldNpc, buyZambiaTicket } = useGameStore()
+  const { game, doAction, resolveScenario, sendMessage, callContact, finishCall, advanceWorld, travelToWorldPlace, startWorldActivity, interactWithWorldNpc } = useGameStore()
   const [custom, setCustom] = useState('')
   const [tab, setTab] = useState<'life'|'world'|'education'|'people'|'music'|'football'|'acting'|'money'|'social'>('world')
   const [socialApp, setSocialApp] = useState<'home'|'instagram'|'x'|'tiktok'|'youtube'|'facebook'|'spotify'>('home')
