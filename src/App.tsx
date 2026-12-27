@@ -5,13 +5,13 @@ import { WORLD_TICK_REAL_MS } from './game/world'
 import { WORLD_ACTIVITIES, WORLD_MISSIONS, WORLD_PLACES } from './game/prototypeSystems'
 import WorldMap2D from './game/WorldMap2D'
 
-const cities = ['Kabwe', 'Lusaka', 'Kitwe', 'Ndola', 'Livingstone', 'Chipata', 'Solwezi', 'Mansa', 'Kasama', 'Chingola']
+const cities = ['Kitara', 'Mavuno City', 'Coppergate', 'Lakeview', 'Highridge', 'Port Azure']
 
 function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => void }) {
   const [name, setName] = useState('Micheal Sakala')
   const [stageName, setStageName] = useState('Young MT')
   const [age, setAge] = useState(20)
-  const [city, setCity] = useState('Kabwe')
+  const [city, setCity] = useState('Kitara')
   const [money, setMoney] = useState(260)
   const [housing, setHousing] = useState<Housing>('family_home')
   const [difficulty, setDifficulty] = useState<Difficulty>('hardcore')
@@ -34,7 +34,7 @@ function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => voi
         <button type="button" className={housing==='own_room'?'choice selected':'choice'} onClick={()=>setHousing('own_room')}><b>Own room</b><small>More privacy, higher costs</small></button>
       </div>
       <label className="field-label">Difficulty</label><select className="text-input" value={difficulty} onChange={e=>setDifficulty(e.target.value as Difficulty)}><option value="realistic">Realistic</option><option value="hardcore">Very hard</option><option value="relaxed">Relaxed</option></select>
-      <p className="fine-print">Your starting background includes EET studies at Kabwe Institute of Technology, an independent music journey and a living town full of people to meet. No romance or success is guaranteed.</p>
+      <p className="fine-print">Your starting background includes studies at MT Technical College, an independent music journey and a living town full of people to meet. No romance or success is guaranteed.</p>
       <button className="primary-button" disabled={!name.trim()} onClick={()=>onStart({name:name.trim(),stageName:stageName.trim(),city,age,startingMoney:money,housing,difficulty,educationStatus:'eet_student',relationshipStatus:'single'})}>START MY LIFE <span>→</span></button>
     </section>
   </main>
@@ -88,7 +88,7 @@ function Dashboard() {
     </header>
 
     {tab!=='world'&&<section className="life-identity">
-      <div className="identity-kicker">{game.character.city.toUpperCase()}, ZAMBIA · {game.character.difficulty.toUpperCase()}</div>
+      <div className="identity-kicker">{game.character.city.toUpperCase()}, MT NATION · {game.character.difficulty.toUpperCase()}</div>
       <div className="identity-main"><div className="avatar-circle">{game.character.name.trim().charAt(0).toUpperCase()}</div><div><h1>{game.character.name}</h1><p>Age {age} · {game.character.stageName || 'Finding your path'}</p></div></div>
       <div className="identity-facts"><span>📍 {game.character.city}</span><span>📅 {game.year}</span><span>💵 K{cash.toLocaleString()}</span><span>⚡ {3-game.actionsThisWeek} decisions left</span></div>
     </section>}
@@ -196,7 +196,7 @@ export default function App() {
   if(game) return <Dashboard/>
   return <div className="home-shell">{showCreator?<CharacterCreator onStart={setup=>void startLife(setup)}/>:<>
     <header className="brand"><span className="brand-mark">LU</span><div><b>LIFE UNLIMITED</b><small>YOUR LIFE. YOUR CONSEQUENCES.</small></div></header>
-    <section className="hero"><p className="eyebrow">A REALISTIC LIFE SIMULATION RPG</p><h1>One life.<br/><em>No guaranteed endings.</em></h1><p>Live your life. Make decisions, build relationships, find work, chase dreams, face random events and discover where your story takes you.</p><button className="primary-button" onClick={()=>setShowCreator(true)}>START A NEW LIFE <span>→</span></button><div className="hero-foot">ZAMBIA · OFFLINE-FIRST · ONE TURN = ONE WEEK</div></section>
+    <section className="hero"><p className="eyebrow">A REALISTIC LIFE SIMULATION RPG</p><h1>One life.<br/><em>No guaranteed endings.</em></h1><p>Live your life. Make decisions, build relationships, find work, chase dreams, face random events and discover where your story takes you.</p><button className="primary-button" onClick={()=>setShowCreator(true)}>START A NEW LIFE <span>→</span></button><div className="hero-foot">MT NATION · OFFLINE-FIRST · ONE TURN = ONE WEEK</div></section>
     {saves.length>0&&<section className="saved-list"><h2>Continue a life</h2>{saves.map(save=><div className="saved-row" key={save.id}><button onClick={()=>void continueLife(save.id)}><b>{save.character.name}</b><small>Age {save.character.age+Math.floor((save.ageWeeks??0)/52)} · Year {save.year}</small></button><button className="delete-button" onClick={()=>{if(confirm('Delete this life permanently?'))void removeLife(save.id)}}>×</button></div>)}</section>}
   </>}</div>
 }
