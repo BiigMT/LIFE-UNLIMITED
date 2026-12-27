@@ -44,7 +44,7 @@ function CharacterCreator({ onStart }: { onStart: (setup: CharacterSetup) => voi
 function Dashboard() {
   const { game, doAction, nextWeek, resolveScenario, sendMessage, callContact, finishCall, advanceWorld, travelToWorldPlace, startWorldActivity, interactWithWorldNpc, buyZambiaTicket } = useGameStore()
   const [custom, setCustom] = useState('')
-  const [tab, setTab] = useState<'life'|'world'|'education'|'people'|'music'|'football'|'acting'|'money'|'social'>('life')
+  const [tab, setTab] = useState<'life'|'world'|'education'|'people'|'music'|'football'|'acting'|'money'|'social'>('world')
   const [socialApp, setSocialApp] = useState<'home'|'instagram'|'x'|'tiktok'|'youtube'|'facebook'|'spotify'>('home')
   const [phoneView,setPhoneView]=useState<'apps'|'messages'|'call'>('apps')
   const [activeContact,setActiveContact]=useState('Bernard (Young Latel)')
@@ -88,17 +88,17 @@ function Dashboard() {
       <span className="year-chip">DAY {game.worldDay??1} · {String(Math.floor((game.worldTimeMinutes??480)/60)).padStart(2,'0')}:{String((game.worldTimeMinutes??480)%60).padStart(2,'0')}</span>
     </header>
 
-    <section className="life-identity">
+    {tab!=='world'&&<section className="life-identity">
       <div className="identity-kicker">{game.character.city.toUpperCase()}, ZAMBIA · {game.character.difficulty.toUpperCase()}</div>
       <div className="identity-main"><div className="avatar-circle">{game.character.name.trim().charAt(0).toUpperCase()}</div><div><h1>{game.character.name}</h1><p>Age {age} · {game.character.stageName || 'Finding your path'}</p></div></div>
       <div className="identity-facts"><span>📍 {game.character.city}</span><span>📅 {game.year}</span><span>💵 K{cash.toLocaleString()}</span><span>⚡ {3-game.actionsThisWeek} decisions left</span></div>
-    </section>
+    </section>}
 
     <nav className="life-tabs" aria-label="Life sections">
       {tabs.map(item=><button type="button" key={item.id} className={tab===item.id?'life-tab active':'life-tab'} onClick={()=>setTab(item.id)}><span>{item.icon}</span>{item.label}</button>)}
     </nav>
 
-    {game.pendingScenario&&<section className="scenario-card"><div className="story-label">A LIFE EVENT NEEDS YOUR RESPONSE</div><div className="story-category">{game.pendingScenario.source}</div><h2>{game.pendingScenario.title}</h2><p>{game.pendingScenario.description}</p><div className="scenario-options">{game.pendingScenario.choices.map(choice=><button type="button" key={choice.id} onClick={()=>void resolveScenario(choice.id)}><b>{choice.label}</b><small>{choice.detail}</small><span>›</span></button>)}</div></section>}
+    {game.pendingScenario&&tab!=='world'&&<section className="scenario-card"><div className="story-label">A LIFE EVENT NEEDS YOUR RESPONSE</div><div className="story-category">{game.pendingScenario.source}</div><h2>{game.pendingScenario.title}</h2><p>{game.pendingScenario.description}</p><div className="scenario-options">{game.pendingScenario.choices.map(choice=><button type="button" key={choice.id} onClick={()=>void resolveScenario(choice.id)}><b>{choice.label}</b><small>{choice.detail}</small><span>›</span></button>)}</div></section>}
 
     {tab==='life'&&<div className="tab-content">
       <section className="tab-intro"><span className="small-kicker">YOUR STORY · {game.year} · WEEK {game.week}</span><h2>Another week of your life.</h2><p>Choose how to spend your time. Your decisions affect your future, and not every week will bring a big opportunity.</p></section>
@@ -110,7 +110,7 @@ function Dashboard() {
     </div>}
 
     {tab==='world'&&<div className="tab-content world-page">
-      <section className="world-header"><span className="small-kicker">LIVING WORLD · {game.character.city.toUpperCase()}</span><h2>Your city, your life.</h2><p>Travel, work, study, train, meet people and handle everyday needs. Time moves while you explore; opening the phone or another menu pauses it.</p><div className="world-clock"><b>{String(Math.floor((game.worldTimeMinutes??480)/60)).padStart(2,'0')}:{String((game.worldTimeMinutes??480)%60).padStart(2,'0')}</b><span>DAY {game.worldDay??1} · {game.worldLocation||'Home'} · {game.character.city}</span><small>5 real minutes = 24 in-game hours</small></div><p className="world-pause-note">⏸ Time pauses outside this World screen and while reading the phone.</p>
+      <section className="world-header"><span className="small-kicker">LIVING WORLD · {game.character.city.toUpperCase()}</span><h2>{game.character.name}'s day</h2><p>Click a place on the pixel map to visit. Your character travels there automatically; the story unfolds through text, people and everyday interactions.</p><div className="world-clock"><b>{String(Math.floor((game.worldTimeMinutes??480)/60)).padStart(2,'0')}:{String((game.worldTimeMinutes??480)%60).padStart(2,'0')}</b><span>DAY {game.worldDay??1} · {game.worldLocation||'Home'} · {game.character.city}</span><small>5 real minutes = 24 in-game hours</small></div><p className="world-pause-note">⏸ Time pauses outside this World screen and while reading the phone.</p>
       {game.worldTravel&&<div className="career-bitlife-card"><b>🚶 Travelling to {game.worldTravel.destination}</b><p>{game.worldTravel.remainingMinutes} in-game minutes remaining. Your journey is underway.</p></div>}
       {game.worldActivity&&<div className="career-bitlife-card"><b>⏳ {game.worldActivity.name} in progress</b><p>{game.worldActivity.remainingMinutes} in-game minutes remaining. {game.worldActivity.description}</p></div>}
       </section>
@@ -187,7 +187,6 @@ function Dashboard() {
       {phoneView==='call'&&<div className="phone-call-screen"><div className="call-avatar">{(activeContact[0]||'D').toUpperCase()}</div><small>IN-GAME PHONE</small><h3>{activeContact}</h3><p>Text-based call simulation</p>{game.phoneCalls.filter(c=>c.contact===activeContact).slice(0,1).map(call=><div className="call-transcript" key={call.id}>{call.transcript.map((line,i)=><p key={i}><b>{line.speaker}:</b> {line.text}</p>)}</div>)}<button className="primary-button" onClick={()=>{const call=game.phoneCalls.find(c=>c.contact===activeContact&&c.active);if(call)void finishCall(call.id);setPhoneView('messages')}}>ANSWER / CONTINUE CALL</button><button className="phone-decline" onClick={()=>setPhoneView('apps')}>END CALL</button></div>}
       {phoneView==='apps'&&<><div className="social-app-grid">{[['home','⌂','All social feeds'],['instagram','◎','Instagram'],['x','𝕏','X / Twitter'],['tiktok','♪','TikTok'],['youtube','▶','YouTube'],['facebook','f','Facebook']].map(([id,icon,name])=><button type="button" key={id} className={socialApp===id?'social-app selected':'social-app'} onClick={()=>setSocialApp(id as typeof socialApp)}><span>{icon}</span><b>{name}</b></button>)}</div><section className="social-network-panel"><div className="social-network-head"><div><span className="small-kicker">LIVE IN-GAME FEED</span><h3>{socialApp==='home'?'People are talking':socialApp.toUpperCase()}</h3></div></div>{game.worldSocialPosts.filter(p=>socialApp==='home'||p.platform.toLowerCase().includes(socialApp)).slice(0,20).map(post=><article className="social-feed-post" key={post.id}><div className="social-post-author"><span className="mini-avatar">{post.author[0]}</span><div><b>{post.author}</b><small>{post.handle} · Week {post.week}</small></div></div><p>{post.text}</p><div className="social-post-reactions"><span>♡ {post.likes}</span><span>◯ {post.comments}</span><span>{post.topic}</span></div></article>)}</section></>}
     </div>}
-    <div className="next-week-dock"><div><b>WEEK {game.week} OF 52</b><small>{game.actionsThisWeek} of 3 decisions used · Your choices are saved automatically</small></div><button type="button" disabled={game.actionsThisWeek<1||!!game.pendingScenario} onClick={()=>{setCustom('');void nextWeek()}}>NEXT WEEK <span>→</span></button></div>
     <p className="autosave-note">● Your life saves automatically on this device.</p>
   </main>
 }
