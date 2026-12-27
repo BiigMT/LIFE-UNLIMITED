@@ -28,17 +28,17 @@ MT Nation is divided into five regions. These are initial world-building names a
 
 ### Key cities and places
 - **Mavuno City** (Central Province): largest city and national capital; government quarter, dense downtown, residential estates, markets, university district, bus terminal and nightlife.
-- **Kitala** (Central Province): the player's first neighbourhood/town hub; family homes, local shops, school/college campus, clinic, football pitch, taxi rank and recording room.
+- **Kitara** (Central Province): the player's first neighbourhood/town hub; family homes, local shops, school/college campus, clinic, football pitch, taxi rank and recording room.
 - **Coppergate** (Copperbelt): industrial city with mine compounds, factories, workshops, union offices, crowded markets and a strong local music scene.
 - **Lakeview** (Lake District): lakeside city with fishing docks, hotels, beaches, boat transport and seasonal tourism.
 - **Highridge** (Highlands): cooler hill city with farms, training grounds, colleges and rural roads.
 - **Port Azure** (Coastal Province): major port, container yards, beaches, shipping businesses, hotels and a busy entertainment strip.
 
-### First playable region: Kitala
-Build Kitala first as a compact, detailed, explorable district rather than attempting the whole country at once.
+### First playable region: Kitara
+Build Kitara first as a compact, detailed, explorable district rather than attempting the whole country at once.
 
 Initial districts:
-- **Old Kitala** — family homes, corner shops, local barbershop, church/community hall and neighbourhood pitch.
+- **Old Kitara** — family homes, corner shops, local barbershop, church/community hall and neighbourhood pitch.
 - **Campus Quarter** — MT Technical College, student hostels, food stalls, library, workshops and campus grounds.
 - **Market Row** — central market, mini-marts, clothing stalls, phone/electronics repair and bus/taxi rank.
 - **Studio Lane** — rehearsal rooms, recording studio, small label office, event venue and artist hangouts.
@@ -47,7 +47,7 @@ Initial districts:
 
 ### Core institutions and culture
 - **MT Technical College** — technical and vocational programmes, exams, attachments, clubs and student politics.
-- **Kitala United** — local football club; the start of a fictional football pyramid.
+- **Kitara United** — local football club; the start of a fictional football pyramid.
 - **MTFA** — MT Nation Football Association, governing domestic competitions and national teams.
 - **Pulse FM** — local radio station covering music, sport, traffic, gossip and breaking events.
 - **StreetBeat** — fictional music and entertainment media brand.
@@ -63,7 +63,7 @@ Initial districts:
 7. **Consequences:** people remember; missed commitments matter; opportunities can expire; trust can be earned or lost.
 
 ### World map and progression plan
-- Phase 1: finish Kitala as the first dense playable region, with a world map, named streets, clickable buildings, interiors and local NPC routines.
+- Phase 1: finish Kitara as the first dense playable region, with a world map, named streets, clickable buildings, interiors and local NPC routines.
 - Phase 2: connect nearby settlements and unlock intercity coach travel.
 - Phase 3: add Mavuno City and Coppergate as larger urban regions with distinct economies and activities.
 - Phase 4: expand Lakeview, Highridge and Port Azure, then add regional travel, events and national competitions.
