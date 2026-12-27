@@ -8,11 +8,11 @@ export const WORLD_PLACES: WorldPlace[] = [
   {name:'MT Technical College',open:7,close:18,travelMinutes:25,description:'Lectures, classmates, assignments and campus life.'},
   {name:'Market Row',open:6,close:19,travelMinutes:15,description:'Shops, errands, food and chance encounters.'},
   {name:'Studio Lane',open:10,close:23,travelMinutes:20,description:'Record, rehearse and meet other artists.'},
-  {name:'Kitala United Ground',open:6,close:19,travelMinutes:25,description:'Training, trials and local football.'},
+  {name:'Kitara United Ground',open:6,close:19,travelMinutes:25,description:'Training, trials and local football.'},
   {name:'Industrial Workshops',open:8,close:17,travelMinutes:20,description:'Casual work and practical experience.'},
   {name:'Community Hall',open:16,close:21,travelMinutes:15,description:'Acting classes, rehearsals and auditions.'},
   {name:'Kitara Clinic',open:0,close:24,travelMinutes:20,description:'Medical help when your health needs attention.'},
-  {name:'Kitala Coach & Taxi Rank',open:5,close:23,travelMinutes:15,description:'Departures, arrivals and travel opportunities.'},
+  {name:'Kitara Coach & Taxi Rank',open:5,close:23,travelMinutes:15,description:'Departures, arrivals and travel opportunities.'},
 ]
 export const WORLD_ACTIVITIES: WorldActivity[] = [
   {id:'sleep',name:'Sleep',place:'Home',minutes:480,cost:0,energy:-65,gain:0,description:'Get proper rest and reduce stress.'},
@@ -23,14 +23,14 @@ export const WORLD_ACTIVITIES: WorldActivity[] = [
   {id:'work',name:'Work a shift',place:'Industrial Workshops',minutes:240,cost:0,energy:25,gain:0,description:'Earn a modest wage for an honest shift.'},
   {id:'record',name:'Record a song',place:'Studio Lane',minutes:150,cost:150,energy:18,skill:'music',gain:3,description:'Spend money and time developing a recording.'},
   {id:'perform',name:'Perform',place:'Market Row',minutes:90,cost:0,energy:20,skill:'music',gain:1,description:'Build confidence and seek a small performance fee.'},
-  {id:'train',name:'Football training',place:'Kitala United Ground',minutes:120,cost:0,energy:25,skill:'football',gain:3,description:'Improve fitness and football ability.'},
+  {id:'train',name:'Football training',place:'Kitara United Ground',minutes:120,cost:0,energy:25,skill:'football',gain:3,description:'Improve fitness and football ability.'},
   {id:'rehearse',name:'Acting rehearsal',place:'Community Hall',minutes:120,cost:20,energy:14,skill:'acting',gain:4,description:'Practise scenes and build acting ability.'},
   {id:'clinic',name:'See a nurse',place:'Kitara Clinic',minutes:90,cost:80,energy:0,gain:0,description:'Pay for treatment and recover health.'},
 ]
 export const WORLD_MISSIONS = [
   {id:'settle-debt',title:'Settle the debt',place:'Market Row',from:8,to:18,skill:'music' as const,need:10,reward:120,description:'A local contact needs a short performance.'},
   {id:'midnight-verse',title:'Midnight verse',place:'Studio Lane',from:18,to:23,skill:'music' as const,need:14,reward:200,description:'Deliver a strong verse before the studio closes.'},
-  {id:'wager-match',title:'The wager match',place:'Kitala United Ground',from:15,to:19,skill:'football' as const,need:30,reward:700,description:'A local side needs a reliable player.'},
+  {id:'wager-match',title:'The wager match',place:'Kitara United Ground',from:15,to:19,skill:'football' as const,need:30,reward:700,description:'A local side needs a reliable player.'},
   {id:'the-casting',title:'The casting',place:'Community Hall',from:17,to:21,skill:'acting' as const,need:12,reward:900,description:'Audition for a small local production.'},
 ]
 const schedules:Record<string,Record<number,string>> = {
@@ -38,7 +38,7 @@ const schedules:Record<string,Record<number,string>> = {
   'Bernard':{0:'Home',11:'Market Row',14:'Studio Lane',21:'Market Row'},
   'Mum':{0:'Home',7:'Market Row',17:'Home'},
   'Mr Banda':{0:'Home',8:'MT Technical College',17:'Market Row',19:'Home'},
-  'Coach Phiri':{0:'Home',6:'Kitala United Ground',12:'Market Row',15:'Kitala United Ground',19:'Home'},
+  'Coach Phiri':{0:'Home',6:'Kitara United Ground',12:'Market Row',15:'Kitara United Ground',19:'Home'},
   'K-Blaze':{0:'Home',13:'Studio Lane',19:'Market Row'},
 }
 export function npcLocation(person:Relationship,hour:number):string {
